@@ -55,20 +55,22 @@ export const WIFI_COMMANDS = Object.freeze({
 });
 
 const HTTOKEN = /_?httoken\s*=\s*["']?(\d+)["']?/;
-const LOGIN_MARKERS = ['login/index.html', 'login_index_html'];
+// The password field of the login form: the pages of a session link to the
+// login page too (menu, end-of-session redirect), so its address is no marker.
+const LOGIN_FORM = 'id="router_password"';
+const LOGIN_REDIRECTS = ['login/index.html', 'login_index_html'];
 
 /** The session ended on the side of the box (timeout, another login). */
 class SessionExpired extends Error {}
 
 const looksLikeLoginPage = (response) => {
   if (response.status >= 300 && response.status < 400) {
-    return LOGIN_MARKERS.some((marker) =>
+    return LOGIN_REDIRECTS.some((marker) =>
       String(response.headers?.location ?? '').includes(marker),
     );
   }
-  // The marker of the real login page sits past its first 4 KB.
-  const head = response.body.slice(0, 65536).toLowerCase();
-  return LOGIN_MARKERS.some((marker) => head.includes(marker));
+  // An undecryptable body stays the safety net of the callers.
+  return response.body.includes(LOGIN_FORM);
 };
 
 const positive = (value) => {
@@ -339,7 +341,7 @@ export class SpeedportClient {
     }
     const doc = decode(response.body, [this.sessionKey, DEFAULT_KEY]);
     if (!doc) {
-      if (anyAnswer) {
+      if (anyAnswer && response.status === 200) {
         // The box answered the order (a reboot): never send it twice.
         return { status: 'ok' };
       }

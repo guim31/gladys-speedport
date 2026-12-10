@@ -292,6 +292,7 @@ export function buildBoxDevice(gladys, box, language) {
     params: [
       { name: 'BOX_ADDRESS', value: box.host },
       ...(box.model ? [{ name: 'MODEL', value: box.model }] : []),
+      ...(box.serial ? [{ name: 'SERIAL', value: box.serial }] : []),
     ],
     features: boxFeatures(gladys, box, language),
   };

@@ -246,14 +246,13 @@ test('only changes are published, and a heartbeat after 6 hours', async (t) => {
   assert.equal(internetStates(), once + 1);
 });
 
-test('another box at the same address starts over with a new device', async (t) => {
+test('another box at the same address: same device, its readings start over', async (t) => {
   const w = await world(t);
+  const id = boxDevice(w).external_id;
   w.box.set('serial_number', 'S000000000000002');
   await later(w, 1);
-  assert.equal(
-    w.fake.discoveredDevices[0].external_id,
-    ids(w.gladys).box('sn-s000000000000002').device,
-  );
+  assert.equal(w.fake.discoveredDevices[0].external_id, id);
+  assert.equal(w.hub.box.serial, 'S000000000000002');
 });
 
 test('the box keeps its id when a reading lacks the serial number', async (t) => {
@@ -264,6 +263,17 @@ test('the box keeps its id when a reading lacks the serial number', async (t) =>
   await later(w, 1);
   assert.equal(w.fake.discoveredDevices[0].external_id, id);
   w.box.set('serial_number', serial);
+  await later(w, 1);
+  assert.equal(w.fake.discoveredDevices[0].external_id, id);
+});
+
+test('a serial number given late does not make a new device', async (t) => {
+  const box = new FakeSpeedport({ password: PASSWORD });
+  const serial = box.get('serial_number');
+  box.set('serial_number', undefined);
+  const w = await world(t, { device: box });
+  const id = boxDevice(w).external_id;
+  box.set('serial_number', serial);
   await later(w, 1);
   assert.equal(w.fake.discoveredDevices[0].external_id, id);
 });

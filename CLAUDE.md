@@ -293,9 +293,11 @@ long, et sur un « Sie »/« Ihr… » de politesse en allemand. Le store exige 
 - **Wi-Fi** (speedport-api) : principal = `use_wlan` sur `data/Modules.json`, jeton de
   `html/content/network/wlan_basic.html` ; invités = `wlan_guest_active` sur `data/WLANBasic.json`, jeton de
   `html/content/network/wlan_guest.html`. Lecture : `use_wlan` (Smart 4) ou `wlan_active` (Smart 3).
-- **Identifiant de la box** : `sn-<numéro de série>`, sinon l'id courant, sinon la constante `speedport`
-  (une box par intégration) ; jamais l'adresse, qui change (`speedport.ip` → IP). Seul un **autre** numéro
-  de série signifie une autre box.
+- **Identifiant de la box** : constante `speedport` (une box par intégration) ; ni le numéro de série
+  (absent sur Smart 3 ou pendant un redémarrage) ni l'adresse (`speedport.ip` → IP). Le numéro de série
+  (param `SERIAL`) ne sert qu'à voir qu'une autre box a pris la place : ses lectures repartent de zéro.
+- **Page de login** : repérée par son champ `id="router_password"` ou une 302 vers `login/index.html` ;
+  pas par le lien `login/index.html`, présent aussi dans les pages de la session.
 - **Liste des appareils** sans aucune liste `addm*device` : erreur PROTOCOL, jamais « personne de
   connecté » (sinon tout le foyer part).
 - Développé **sans la box** : à vérifier au premier retour réel : formes de `DeviceList.json` du Smart 4 ;

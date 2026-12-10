@@ -46,7 +46,6 @@ const round = (value, digits) => {
 };
 
 /** bit/s (string or number) → Mbit/s, or null. A line never syncs at 0. */
-
 export function mbps(value) {
   const bits = integer(value);
   if (bits === null || bits <= 0) {

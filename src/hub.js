@@ -25,7 +25,6 @@ import {
   clientIds,
   paramOf,
   parseDeviceId,
-  slugify,
 } from './devices.js';
 import { PresenceTracker } from './presence.js';
 import { SpeedportClient } from './speedport/client.js';
@@ -75,7 +74,7 @@ export const HUB_TIMINGS = {
 };
 
 const MAX_STATES_PER_REQUEST = 100;
-const FALLBACK_BOX_ID = 'speedport';
+const BOX_ID = 'speedport';
 const MAX_DISCOVERED_CLIENTS = 250;
 
 // Socket errors of a request already sent: the box cut it while restarting.
@@ -317,24 +316,21 @@ export class SpeedportHub {
   }
 
   /**
-   * What identifies the box: its serial number. A reading without one (a box
-   * restarting, a Smart 3 that never gives it) keeps the current id, else a
-   * constant one: there is one box per integration, and its address may
-   * change (speedport.ip → IP) without making a new device.
+   * The id of the box is a constant: there is one box per integration, the
+   * serial number is not always given (a Smart 3, a box restarting) and the
+   * address changes (speedport.ip → IP); none may make a new device. Another
+   * serial number than before means another box: its readings start over.
    */
   identify(status) {
-    const boxId = status.serial
-      ? `sn-${slugify(status.serial)}`
-      : (this.box?.id ?? FALLBACK_BOX_ID);
-    // Only another serial number means another box.
-    if (this.box && this.box.id !== boxId && this.box.id !== FALLBACK_BOX_ID) {
-      // Another box at the same address: start over.
+    const serial = status.serial ?? this.box?.serial ?? null;
+    if (this.box?.serial && status.serial && status.serial !== this.box.serial) {
       this.resetReading();
       this.box = null;
     }
     const has = this.box?.has ?? NO_HAS();
     this.box = {
-      id: boxId,
+      id: BOX_ID,
+      serial,
       host: this.config.host,
       model: status.model ?? this.box?.model ?? null,
       firmware: status.firmware ?? this.box?.firmware ?? null,
@@ -379,7 +375,11 @@ export class SpeedportHub {
 
   applyHostsFailure(err) {
     const before = this.snapshot.hostsError?.kind;
-    this.snapshot.hostsError = { kind: err.kind, message: err.message };
+    this.snapshot.hostsError = {
+      kind: err.kind,
+      message: err.message,
+      afterPassword: Boolean(err.afterPassword),
+    };
     if (before !== err.kind) {
       logger.warn(`${this.label()}: device list not read: ${err.message}`);
     } else {
@@ -784,7 +784,8 @@ export class SpeedportHub {
     // A refused password or a locked box: a command would only add a failed
     // login. Saving the configuration or "Test the connection" retries.
     const blocker = this.snapshot.hostsError?.kind;
-    if (SESSION_BLOCKERS.has(blocker) && this.now() < this.hostsRetryAfter) {
+    const waiting = SESSION_BLOCKERS.has(blocker) || this.snapshot.hostsError?.afterPassword;
+    if (waiting && this.now() < this.hostsRetryAfter) {
       throw new ActionFailure(errorMessage(blocker));
     }
   }

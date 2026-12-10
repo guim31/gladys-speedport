@@ -26,7 +26,8 @@ export const fixture = (name) =>
   JSON.parse(readFileSync(new URL(`../fixtures/speedport/${name}.json`, import.meta.url), 'utf8'));
 
 const COOKIE = 'SessionID_R3';
-const LOGIN_PAGE = '<html><head><script>var _httoken = 0;</script></head><body>login</body></html>';
+const LOGIN_PAGE =
+  '<html><head><script>var _httoken = 0;</script></head><body><input type="password" id="router_password"></body></html>';
 const page = (token) =>
   `<html><head><script type="text/javascript">var _httoken = ${token};</script></head><body></body></html>`;
 

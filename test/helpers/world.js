@@ -77,7 +77,7 @@ export async function createAll(world, filter = () => true) {
 
 /** The external ids the integration builds (the box of the Smart 4 fixture by default). */
 export const ids = (gladys) => ({
-  box: (id = 'sn-s000000000000001') => gladys.externalIds('box', id),
+  box: (id = 'speedport') => gladys.externalIds('box', id),
   client: (mac) => gladys.externalIds('client', mac.toLowerCase().replace(/-/g, ':')),
 });
 
