@@ -151,9 +151,7 @@ Internet.
 
 ## Grenzen
 
-- Ohne die Hardware entwickelt und getestet, gegen eine genaue Nachbildung der Weboberfläche (echte
-  Verschlüsselung, Sitzung, falsches Passwort, Sperre), gebaut aus echten Mitschnitten der im README
-  genannten Projekte.
+- Ohne die Hardware entwickelt und getestet. Verschlüsselung und Anmeldung sind Byte für Byte an echten Mitschnitten eines Speedport Smart 3 geprüft; Geräteliste, WLAN-Befehle, Neustart und Sperre folgen den im README genannten Bibliotheken und sind gegen eine Nachbildung der Box getestet: auf einer echten Box zu bestätigen.
 - Speedport Pro, die Speedport-W-Serie und Telekom-Router anderer Marken werden nicht unterstützt.
 - Die Anwesenheit folgt der Geräteliste der Box: Ein Gerät hinter einem Repeater einer anderen Marke
   erscheint vielleicht nicht, und ein Handy mit zufälliger MAC-Adresse pro Netz erscheint unter

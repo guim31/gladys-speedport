@@ -104,7 +104,7 @@ test('a session that ends on the box during a read is opened again once', async 
   assert.equal(box.logins.ok, 2);
 });
 
-test('the Wi-Fi command posts the field of Modules.json with the token', async () => {
+test('the Wi-Fi commands: main on Modules.json, guest on WLANBasic.json, with the token', async () => {
   const { client, box } = setup();
   await client.setWifi('guest', true);
   assert.equal(box.get('wlan_guest_active'), '1');
@@ -113,7 +113,7 @@ test('the Wi-Fi command posts the field of Modules.json with the token', async (
   assert.deepEqual(
     box.commands.map((c) => [c.path, c.form.use_wlan ?? c.form.wlan_guest_active]),
     [
-      ['data/Modules.json', '1'],
+      ['data/WLANBasic.json', '1'],
       ['data/Modules.json', '0'],
     ],
   );
@@ -162,4 +162,16 @@ test('nothing at the address, or another device: UNREACHABLE, NOT_SPEEDPORT', as
     request: async () => ({ status: 404, headers: {}, body: 'Not Found' }),
   });
   assert.equal(await kindOf(missing.status()), ERROR_KINDS.NOT_SPEEDPORT);
+});
+
+test('a reboot answered with an unreadable body is done, never sent twice', async () => {
+  const { client, box } = setup();
+  const original = box.command.bind(box);
+  box.command = (path, body, headers) => {
+    const answer = original(path, body, headers);
+    return path === 'data/Reboot.json' ? box.respond(200, '') : answer;
+  };
+  await client.reboot();
+  assert.equal(box.reboots, 1);
+  assert.equal(box.logins.ok, 1);
 });

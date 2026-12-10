@@ -32,6 +32,12 @@ const page = (token) =>
 
 const entry = (vartype, varid, varvalue) => ({ vartype, varid, varvalue });
 
+const COMMAND_FIELDS = {
+  'data/Modules.json': ['use_wlan'],
+  'data/WLANBasic.json': ['wlan_guest_active'],
+  'data/Reboot.json': [],
+};
+
 export class FakeSpeedport {
   /**
    * @param {object} [options]
@@ -159,7 +165,7 @@ export class FakeSpeedport {
     if (method === 'POST' && path === 'data/Login.json') {
       return this.login(String(body ?? ''), headers);
     }
-    if (method === 'POST' && (path === 'data/Modules.json' || path === 'data/Reboot.json')) {
+    if (method === 'POST' && Object.keys(COMMAND_FIELDS).includes(path)) {
       return this.command(path, String(body ?? ''), headers);
     }
     return this.respond(404, 'Not Found');
@@ -249,7 +255,9 @@ export class FakeSpeedport {
       }
       return this.answer([entry('status', 'status', 'ok')], DEFAULT_KEY);
     }
-    for (const field of ['use_wlan', 'wlan_guest_active']) {
+    // Each file takes its own field only (speedport-api): the main Wi-Fi on
+    // Modules.json, the guest Wi-Fi on WLANBasic.json.
+    for (const field of COMMAND_FIELDS[path]) {
       if (form[field] !== undefined) {
         this.set(field, form[field]);
       }

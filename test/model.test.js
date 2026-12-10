@@ -111,3 +111,13 @@ test('a device in two lists keeps its connected entry', () => {
     { mac: '00:00:5e:00:53:30', name: null, ip: null, connected: true, link: 'wlan5' },
   ]);
 });
+
+test('a device list without any list is an error, not "nobody connected"', () => {
+  assert.throws(() => parseDevices({ status: 'ok' }), { kind: 'protocol' });
+  assert.deepEqual(parseDevices({ addmdevice: [] }), []);
+});
+
+test('the main Wi-Fi of a Smart 3 (wlan_active)', () => {
+  assert.equal(parseStatus({ wlan_active: '1' }, 0).wifi, true);
+  assert.equal(parseStatus({ use_wlan: '0', wlan_active: '1' }, 0).wifi, false);
+});

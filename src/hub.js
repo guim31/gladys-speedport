@@ -75,6 +75,7 @@ export const HUB_TIMINGS = {
 };
 
 const MAX_STATES_PER_REQUEST = 100;
+const FALLBACK_BOX_ID = 'speedport';
 const MAX_DISCOVERED_CLIENTS = 250;
 
 // Socket errors of a request already sent: the box cut it while restarting.
@@ -300,6 +301,9 @@ export class SpeedportHub {
         this.applyHostsFailure(err);
       }
     }
+    logger.debug(
+      `${this.label()}: read (Internet ${status.internet}, ${devices ? `${devices.length} devices` : 'no device list'})`,
+    );
     await this.applyReading(status, devices, now);
   }
 
@@ -307,12 +311,23 @@ export class SpeedportHub {
     return this.box ? boxName(this.box) : 'Speedport';
   }
 
-  /** What identifies the box: its serial number, else its address. */
+  /** The name of the box for the widgets: the one given in Gladys, once added. */
+  displayName() {
+    return this.createdDevices(DEVICE_TYPES.BOX)[0]?.name || this.label();
+  }
+
+  /**
+   * What identifies the box: its serial number. A reading without one (a box
+   * restarting, a Smart 3 that never gives it) keeps the current id, else a
+   * constant one: there is one box per integration, and its address may
+   * change (speedport.ip → IP) without making a new device.
+   */
   identify(status) {
     const boxId = status.serial
       ? `sn-${slugify(status.serial)}`
-      : `host-${slugify(this.config.host)}`;
-    if (this.box && this.box.id !== boxId) {
+      : (this.box?.id ?? FALLBACK_BOX_ID);
+    // Only another serial number means another box.
+    if (this.box && this.box.id !== boxId && this.box.id !== FALLBACK_BOX_ID) {
       // Another box at the same address: start over.
       this.resetReading();
       this.box = null;
@@ -376,7 +391,7 @@ export class SpeedportHub {
     } else if (err.kind === ERROR_KINDS.LOCKED) {
       this.hostsRetryAfter =
         now + Math.max(this.timings.busyRetryMs, (err.retryAfterSeconds ?? 0) * 1000);
-    } else if (err.kind === ERROR_KINDS.BUSY) {
+    } else if (err.kind === ERROR_KINDS.BUSY || err.afterPassword) {
       this.hostsRetryAfter = now + this.timings.busyRetryMs;
     }
   }
@@ -647,7 +662,11 @@ export class SpeedportHub {
       add(
         clientIds(this.gladys, mac).feature(FEATURE_KEYS.PRESENCE),
         present,
-        present === 1 ? this.timings.presentRefreshMs : this.timings.heartbeatMs,
+        // Refreshed only while the device list is read: "Check presence" must
+        // not take a stale presence for a fresh one.
+        present === 1 && !this.snapshot.hostsError
+          ? this.timings.presentRefreshMs
+          : this.timings.heartbeatMs,
       );
     }
     return entries;
@@ -762,6 +781,12 @@ export class SpeedportHub {
     if (!this.config.password) {
       throw new ActionFailure(ACTION_TEXT.noPassword);
     }
+    // A refused password or a locked box: a command would only add a failed
+    // login. Saving the configuration or "Test the connection" retries.
+    const blocker = this.snapshot.hostsError?.kind;
+    if (SESSION_BLOCKERS.has(blocker) && this.now() < this.hostsRetryAfter) {
+      throw new ActionFailure(errorMessage(blocker));
+    }
   }
 
   /** A switch of the box device was used in Gladys. */
@@ -843,6 +868,8 @@ export class SpeedportHub {
 
   /** "Test the connection": read everything again, password included. */
   async testConnection() {
+    // A reading in progress started before the reset: wait for it, then read again.
+    await this.polling?.catch(() => {});
     this.hostsRetryAfter = 0;
     await this.pollAll();
     if (!this.ready() || !this.snapshot.reachable) {

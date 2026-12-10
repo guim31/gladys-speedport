@@ -154,9 +154,7 @@ passe.
 
 ## Limites
 
-- Développée et testée sans le matériel, contre une simulation fidèle de l'interface web
-  (chiffrement réel, session, mauvais mot de passe, blocage) construite à partir de vraies captures
-  publiées par les projets cités dans le README.
+- Développée et testée sans le matériel. Le chiffrement et le login sont vérifiés octet pour octet sur de vraies captures d'un Speedport Smart 3 ; la liste des appareils, les commandes Wi-Fi, le redémarrage et le blocage suivent les bibliothèques citées dans le README, et sont testés contre une simulation de la box : à confirmer sur une vraie box.
 - Le Speedport Pro, la série Speedport W et les routeurs Telekom d'autres marques ne sont pas pris
   en charge.
 - La présence suit la liste des appareils de la box : un appareil derrière un répéteur d'une autre

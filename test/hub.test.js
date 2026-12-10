@@ -255,3 +255,32 @@ test('another box at the same address starts over with a new device', async (t) 
     ids(w.gladys).box('sn-s000000000000002').device,
   );
 });
+
+test('the box keeps its id when a reading lacks the serial number', async (t) => {
+  const w = await world(t);
+  const id = boxDevice(w).external_id;
+  const serial = w.box.get('serial_number');
+  w.box.set('serial_number', undefined);
+  await later(w, 1);
+  assert.equal(w.fake.discoveredDevices[0].external_id, id);
+  w.box.set('serial_number', serial);
+  await later(w, 1);
+  assert.equal(w.fake.discoveredDevices[0].external_id, id);
+});
+
+test('without serial number, the id does not follow the address', async (t) => {
+  const box = new FakeSpeedport({ password: PASSWORD });
+  box.set('serial_number', undefined);
+  const w = await world(t, { device: box });
+  assert.equal(boxDevice(w).external_id, ids(w.gladys).box('speedport').device);
+});
+
+test('a refused password: the commands are refused at once, no new login', async (t) => {
+  const box = new FakeSpeedport({ password: `not-${PASSWORD}` });
+  const w = await world(t, { device: box, config: baseConfig({ allow_wifi_control: true }) });
+  const failed = box.logins.failed;
+  const ack = await w.fake.sceneAction('guest_wifi_on', {});
+  assert.equal(ack.success, false);
+  assert.match(ack.error.fr, /Mot de passe de l'appareil refusé/);
+  assert.equal(box.logins.failed, failed);
+});

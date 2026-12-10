@@ -154,9 +154,7 @@ router envía un desafío, la integración responde con un hash SHA-256, y los a
 
 ## Límites
 
-- Desarrollada y probada sin el hardware, contra una simulación fiel de la interfaz web (cifrado
-  real, sesión, contraseña incorrecta, bloqueo) construida a partir de capturas reales publicadas
-  por los proyectos citados en el README.
+- Desarrollada y probada sin el hardware. El cifrado y el inicio de sesión se comprueban byte a byte con capturas reales de un Speedport Smart 3; la lista de dispositivos, los comandos Wi-Fi, el reinicio y el bloqueo siguen las bibliotecas citadas en el README, y se prueban contra una simulación del router: por confirmar en un router real.
 - El Speedport Pro, la serie Speedport W y los routers Telekom de otras marcas no son compatibles.
 - La presencia sigue la lista de dispositivos del router: un dispositivo detrás de un repetidor de
   otra marca puede no aparecer, y un teléfono con dirección MAC aleatoria por red aparece con esa

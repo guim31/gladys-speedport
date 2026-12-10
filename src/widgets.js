@@ -15,7 +15,7 @@
 // -----------------------------------------------------------------------------
 
 import { WIDGET_COLORS } from '@gladysassistant/integration-sdk';
-import { DEVICE_TYPES, boxName, parseDeviceId } from './devices.js';
+import { DEVICE_TYPES, parseDeviceId } from './devices.js';
 import { WIDGET_KEYS } from './hub.js';
 import { ERROR_KINDS } from './speedport/errors.js';
 import { normalizeMac } from './speedport/model.js';
@@ -190,7 +190,7 @@ async function getBox(hub, { settings = {}, language = 'en' }) {
           type: 'status',
           items: [
             {
-              label: fit(boxName(hub.box), 40),
+              label: fit(hub.displayName(), 40),
               icon: 'alert-triangle',
               value: t(kind === ERROR_KINDS.UNREACHABLE ? TEXT.unreachable : TEXT.error, language),
               color: WIDGET_COLORS.DANGER,
@@ -388,7 +388,7 @@ async function getPresence(hub, { settings = {}, language = 'en' }) {
       type: 'text',
       variant: 'caption',
       text: fit(
-        `${t(TEXT.unreachable, language)} · ${hub.box ? boxName(hub.box) : hub.config.host}`,
+        `${t(TEXT.unreachable, language)} · ${hub.box ? hub.displayName() : hub.config.host}`,
         80,
       ),
     });

@@ -146,9 +146,7 @@ the key of the session. Nothing goes to the Internet.
 
 ## Limits
 
-- Developed and tested without the hardware, against a faithful simulation of the web interface
-  (real encryption, session, wrong password, lock) built from real captures published by the
-  projects credited in the README.
+- Developed and tested without the hardware. The encryption and the login are checked byte for byte against real captures of a Speedport Smart 3; the device list, the Wi-Fi commands, the reboot and the lock follow the libraries credited in the README, and are tested against a simulation of the box: to be confirmed on a real box.
 - The Speedport Pro, the Speedport W series and the Telekom routers of other brands are not
   supported.
 - The presence follows the device list of the box: a device behind a repeater of another brand may

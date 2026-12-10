@@ -25,9 +25,13 @@ export class SpeedportError extends Error {
   /**
    * @param {string} kind one of ERROR_KINDS
    * @param {string} message safe to log
-   * @param {object} [extra] { code, retryAfterSeconds }
+   * @param {object} [extra] { code, retryAfterSeconds, afterPassword }
    */
-  constructor(kind, message, { code = null, retryAfterSeconds = null } = {}) {
+  constructor(
+    kind,
+    message,
+    { code = null, retryAfterSeconds = null, afterPassword = false } = {},
+  ) {
     super(message);
     this.name = 'SpeedportError';
     this.kind = kind;
@@ -35,6 +39,8 @@ export class SpeedportError extends Error {
     this.code = code;
     // The lock delay announced by the box (login_locked), in seconds.
     this.retryAfterSeconds = retryAfterSeconds;
+    // The password was sent before the failure: do not send it again at once.
+    this.afterPassword = afterPassword;
   }
 }
 

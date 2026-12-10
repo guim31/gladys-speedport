@@ -33,15 +33,25 @@ export const PATHS = Object.freeze({
   DEVICES: 'data/DeviceList.json',
   DEVICES_PAGE: 'html/content/network/devices.html',
   MODULES: 'data/Modules.json',
+  WLAN_BASIC: 'data/WLANBasic.json',
   OVERVIEW_PAGE: 'html/content/overview/index.html',
   REBOOT: 'data/Reboot.json',
   REBOOT_PAGE: 'html/content/config/restart.html',
 });
 
-// The fields of data/Modules.json that switch the Wi-Fi networks.
-export const WIFI_FIELDS = Object.freeze({
-  main: 'use_wlan',
-  guest: 'wlan_guest_active',
+// How each Wi-Fi network is switched, as speedport-api does it: the file the
+// order is posted to, its field, and the page that gives the token.
+export const WIFI_COMMANDS = Object.freeze({
+  main: Object.freeze({
+    path: 'data/Modules.json',
+    field: 'use_wlan',
+    page: 'html/content/network/wlan_basic.html',
+  }),
+  guest: Object.freeze({
+    path: 'data/WLANBasic.json',
+    field: 'wlan_guest_active',
+    page: 'html/content/network/wlan_guest.html',
+  }),
 });
 
 const HTTOKEN = /_?httoken\s*=\s*["']?(\d+)["']?/;
@@ -56,7 +66,8 @@ const looksLikeLoginPage = (response) => {
       String(response.headers?.location ?? '').includes(marker),
     );
   }
-  const head = response.body.slice(0, 4096).toLowerCase();
+  // The marker of the real login page sits past its first 4 KB.
+  const head = response.body.slice(0, 65536).toLowerCase();
   return LOGIN_MARKERS.some((marker) => head.includes(marker));
 };
 
@@ -74,10 +85,12 @@ function checkLoginGate(doc) {
       retryAfterSeconds: seconds,
     });
   }
-  const other = String(doc.login_other ?? '')
+  // The real name of this field is not known for sure: the login page shows
+  // `login_other_ip`, 0.0.0.0 when nobody else is logged in.
+  const other = String(doc.login_other ?? doc.login_other_ip ?? '')
     .trim()
     .toLowerCase();
-  if (other && !['0', 'false', 'none', 'null'].includes(other)) {
+  if (other && !['0', 'false', 'none', 'null', '0.0.0.0', '::'].includes(other)) {
     throw new SpeedportError(ERROR_KINDS.BUSY, 'Another web session is open on the box');
   }
 }
@@ -219,9 +232,11 @@ export class SpeedportClient {
     });
     const result = decode(second.body, [challenge, DEFAULT_KEY]);
     if (!result) {
+      // The password left: the caller must not send it again at once.
       throw new SpeedportError(
         ERROR_KINDS.PROTOCOL,
         `POST /${PATHS.LOGIN}: HTTP ${second.status}, unreadable answer`,
+        { afterPassword: true },
       );
     }
     checkLoginGate(result);
@@ -305,7 +320,7 @@ export class SpeedportClient {
   }
 
   /** POST a command with the token of its page; the box must answer status ok. */
-  async command(path, fields, page, { timeoutMs } = {}) {
+  async command(path, fields, page, { timeoutMs, anyAnswer = false } = {}) {
     const token = await this.pageToken(page);
     let response;
     try {
@@ -324,6 +339,10 @@ export class SpeedportClient {
     }
     const doc = decode(response.body, [this.sessionKey, DEFAULT_KEY]);
     if (!doc) {
+      if (anyAnswer) {
+        // The box answered the order (a reboot): never send it twice.
+        return { status: 'ok' };
+      }
       throw new SessionExpired();
     }
     if (!accepted(doc)) {
@@ -348,12 +367,12 @@ export class SpeedportClient {
    * @param {boolean} enabled
    */
   setWifi(network, enabled) {
-    const field = WIFI_FIELDS[network];
-    if (!field) {
+    const target = WIFI_COMMANDS[network];
+    if (!target) {
       throw new Error(`Unknown Wi-Fi network ${network}`);
     }
     return this.inSession(() =>
-      this.command(PATHS.MODULES, { [field]: enabled ? '1' : '0' }, PATHS.OVERVIEW_PAGE),
+      this.command(target.path, { [target.field]: enabled ? '1' : '0' }, target.page),
     );
   }
 
@@ -365,6 +384,7 @@ export class SpeedportClient {
         try {
           return await this.command(PATHS.REBOOT, { reboot_device: 'true' }, PATHS.REBOOT_PAGE, {
             timeoutMs,
+            anyAnswer: true,
           });
         } finally {
           this.sessionKey = null;

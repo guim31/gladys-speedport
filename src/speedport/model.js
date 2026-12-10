@@ -13,6 +13,8 @@
 // a made-up value. Rates arrive in bit/s and leave in Mbit/s.
 // -----------------------------------------------------------------------------
 
+import { ERROR_KINDS, SpeedportError } from './errors.js';
+
 const text = (value) => (typeof value === 'string' && value.trim() !== '' ? value.trim() : null);
 
 const integer = (value) => {
@@ -44,6 +46,7 @@ const round = (value, digits) => {
 };
 
 /** bit/s (string or number) → Mbit/s, or null. A line never syncs at 0. */
+
 export function mbps(value) {
   const bits = integer(value);
   if (bits === null || bits <= 0) {
@@ -107,7 +110,8 @@ export function parseStatus(status, now) {
     internetDownload: mbps(status.inet_download),
     internetUpload: mbps(status.inet_upload),
     connectedSeconds: internet === false ? null : connectedSeconds(status, now),
-    wifi: flag(status.use_wlan),
+    // use_wlan on Smart 4, wlan_active on Smart 3.
+    wifi: flag(status.use_wlan ?? status.wlan_active),
     guestWifi: flag(status.wlan_guest_active),
     wifiSsid: text(status.wlan_ssid),
     guestSsid: text(status.wlan_guest_ssid),
@@ -131,6 +135,11 @@ const LINKS = ['lan', 'wlan', 'wlan5'];
  * @returns {Array<{ mac: string, name: string|null, ip: string|null, connected: boolean, link: string|null }>}
  */
 export function parseDevices(list) {
+  // A document without any device list (an error page, a session lost) is not
+  // "nobody connected": it would send the whole household away.
+  if (!Object.keys(DEVICE_LISTS).some((key) => Array.isArray(list?.[key]))) {
+    throw new SpeedportError(ERROR_KINDS.PROTOCOL, 'DeviceList.json holds no device list');
+  }
   const byMac = new Map();
   for (const [key, defaultLink] of Object.entries(DEVICE_LISTS)) {
     const entries = Array.isArray(list?.[key]) ? list[key] : [];
