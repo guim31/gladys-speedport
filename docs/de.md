@@ -1,0 +1,161 @@
+# Telekom Speedport
+
+Verfolge deinen **Speedport** der Deutschen Telekom in Gladys Assistant: wer zu Hause ist, den
+Zustand von Internet und DSL-Leitung, die Raten, WLAN und Gast-WLAN und, wenn du es erlaubst, die
+WLAN-Steuerung und einen Neustart. Alles bleibt in deinem lokalen Netz: Die Integration liest die
+Weboberfläche der Box, wie dein Browser, ohne Cloud.
+
+Ohne die Hardware entwickelt: Rückmeldungen willkommen, in
+[den Issues des Projekts](https://github.com/guim31/gladys-speedport/issues). Diese Integration ist
+nicht mit der Deutschen Telekom verbunden.
+
+## Überblick
+
+- **Anwesenheit**: Jedes Gerät, das du wählst (ein Handy, ein Laptop, ein NAS am Kabel), wird ein
+  Anwesenheitssensor, anwesend, solange der Speedport es als verbunden zeigt, per WLAN oder Kabel.
+- **Leitung**: Internet verbunden, DSL synchronisiert, die Synchronisationsraten der Leitung (oder
+  die Internetraten bei Glasfaser oder Hybrid), die Dauer der Verbindung.
+- **WLAN**: WLAN und Gast-WLAN als zwei Schalter, **Steuerung standardmäßig aus**.
+- **Neustart, standardmäßig aus**: aus einer Szene oder aus dem Widget.
+- **Szenen**: Ein verfolgtes Gerät kommt oder geht, Internet fällt aus und kommt zurück; Gast-WLAN
+  ein und aus.
+- **Widgets**: der Speedport und die Geräte zu Hause.
+
+## Voraussetzungen
+
+- Ein Speedport mit der verschlüsselten Weboberfläche der Smart-Generation: **Speedport Smart 3**,
+  **Smart 4** und ihre Varianten (Smart 4 Plus, Smart 4 Typ A…). Die älteren Speedport W 724V,
+  W 921V und der Speedport Pro (andere Firmware) werden nicht unterstützt.
+- Das **Gerätepasswort** der Weboberfläche, auf dem Aufkleber der Box, wenn du es nicht geändert
+  hast. Ohne es werden nur Internet, Leitung und WLAN gelesen.
+- Gladys Assistant 5.1 oder neuer, im selben lokalen Netz wie der Speedport.
+
+## Konfiguration
+
+- **Adresse des Speedport**: `speedport.ip` (Standard) oder die IP-Adresse der Box, oft
+  `192.168.2.1`, bei Bedarf mit `:Port`. Die aus dem Browser kopierte Adresse geht auch. Wenn Gladys
+  `speedport.ip` nicht auflöst (Docker mit anderem DNS), gib die IP-Adresse ein.
+- **Gerätepasswort**: das Passwort der Weboberfläche. Nötig für Anwesenheit und Befehle.
+- **Aktualisierungsintervall**: 30 Sekunden bis 5 Minuten (Standard 1 Minute).
+- **Abwesenheitsverzögerung (Minuten)**: Ein nicht mehr gesehenes Gerät gilt erst nach dieser
+  Verzögerung als abwesend (Standard 5 Minuten, 0 bis 60).
+- **WLAN-Steuerung erlauben**: standardmäßig aus. Eingeschaltet können die Schalter WLAN und
+  Gast-WLAN, die Szenenaktionen und die Taste des Widgets die Netze ein- und ausschalten. WLAN aus
+  trennt alle Funkgeräte, auch Gladys, wenn es WLAN nutzt.
+- **Neustart erlauben**: standardmäßig aus. Eingeschaltet können die Szenenaktion und die Taste des
+  Widgets den Speedport neu starten.
+- **Sprache der Namen**: Sprache der Geräte- und Funktionsnamen (Standard Französisch), festgelegt,
+  wenn ein Gerät zu Gladys hinzugefügt wird.
+
+## Geräte
+
+Öffne den Tab **Entdecken** der Integration: Zuerst kommt der Speedport, dann die Geräte, die er
+kennt, die verfolgten zuerst, dann die benannten, dann die zuletzt gesehenen (höchstens 250).
+
+### Der Speedport
+
+Nach seinem Modell benannt („Speedport Smart 4“), mit den Funktionen, die die Box bereitstellt:
+
+| Funktion               | Bedeutung                                               |
+| ---------------------- | ------------------------------------------------------- |
+| Internet verbunden     | 1, solange die Box online ist                           |
+| DSL synchronisiert     | 1, solange die DSL-Leitung synchronisiert ist           |
+| DSL-Sync Download      | Synchronisationsrate der Leitung, Download, in Mbit/s   |
+| DSL-Sync Upload        | Synchronisationsrate der Leitung, Upload, in Mbit/s     |
+| Internet-Download-Rate | Rate des Internetzugangs (Glasfaser, Hybrid), in Mbit/s |
+| Internet-Upload-Rate   | Upload-Rate des Internetzugangs, in Mbit/s              |
+| Verbunden seit         | Stunden seit Beginn der Internetverbindung              |
+| Verbundene Geräte      | mit der Box verbundene Geräte (braucht das Passwort)    |
+| Firmware-Version       | die Softwareversion der Box                             |
+| WLAN                   | Schalter des WLAN (braucht Passwort und Erlaubnis)      |
+| Gast-WLAN              | Schalter des Gast-WLAN (ebenso)                         |
+
+Ein Schalter, der ohne Erlaubnis betätigt wird, wird rot abgelehnt und springt auf den Zustand der
+Box zurück.
+
+### Netzwerkgeräte (Anwesenheit)
+
+Jedes hinzugefügte Gerät bekommt eine Funktion, **Anwesenheit**: 1, solange der Speedport es als
+verbunden zeigt, 0, wenn es seit der Abwesenheitsverzögerung nicht mehr gesehen wurde. Ein
+schlafendes Handy verlässt das WLAN für ein paar Minuten: Behalte eine Verzögerung von ein paar
+Minuten. Wenn die Box nicht lesbar ist, ändern sich die Anwesenheiten nicht.
+
+## Widgets
+
+- **Speedport**: Download- und Upload-Rate, verbundene Geräte, Zustand von Internet und
+  DSL-Leitung, WLAN-Netze, Onlinezeit und Firmware, eine Taste für das Gast-WLAN, wenn die
+  WLAN-Steuerung erlaubt ist, und eine Taste **Neu starten** mit Bestätigung, wenn der Neustart
+  erlaubt ist. Einstellungen: Leitungsraten anzeigen, Verbundene Geräte anzeigen, DSL-Leitung,
+  Onlinezeit und Firmware anzeigen, WLAN-Netze anzeigen, Taste Gast-WLAN anzeigen, Taste Neu starten
+  anzeigen.
+- **Geräte zu Hause**: die verfolgten Geräte mit dem Namen, den du ihnen in Gladys gegeben hast,
+  anwesende zuerst, und seit wann ein abwesendes gegangen ist. Einstellung: alle verfolgten Geräte
+  oder nur anwesende.
+
+## Szenenauslöser
+
+- **Ein verfolgtes Gerät ist angekommen**: Eines der zu Gladys hinzugefügten Geräte ist wieder
+  verbunden. Variablen: Gerät, Gerätename, MAC-Adresse, IP-Adresse.
+- **Ein verfolgtes Gerät ist gegangen**: Eines der zu Gladys hinzugefügten Geräte wurde seit der
+  Abwesenheitsverzögerung nicht mehr gesehen. Dieselben Variablen.
+- **Internet ausgefallen**: Der Speedport geht offline.
+- **Internet wiederhergestellt**: Der Speedport ist wieder online. Variable: Dauer des Ausfalls
+  (Minuten).
+
+Beim ersten Lesen nach einem Start gibt es kein Ereignis, nur bei einer Änderung.
+
+## Szenenaktionen
+
+- **Gast-WLAN einschalten** und **Gast-WLAN ausschalten**: brauchen das Gerätepasswort und
+  „WLAN-Steuerung erlauben“; sonst zeigt die Szene die Ablehnung rot.
+- **Speedport neu starten**: startet die Box neu; Internet, Telefon und Netz sind ein paar Minuten
+  weg. Braucht „Neustart erlauben“.
+
+## Konfigurationsaktionen
+
+- **Verbindung testen**: liest den Speedport neu (und meldet sich mit dem Passwort an) und zeigt
+  dann Modell, Firmware, Internet, DSL-Leitung, die Zahl der Geräte und die erlaubten Befehle. Ein
+  Fehler erscheint rot mit seinem Grund.
+
+## Szenenbeispiele
+
+- „Wenn **Ein verfolgtes Gerät ist gegangen** und niemand anwesend ist, schalte die Lichter aus.“
+- „Wenn **Internet ausgefallen**, schalte eine Lampe rot; wenn **Internet wiederhergestellt**,
+  schick mir die Dauer des Ausfalls.“
+- „Jeden Abend um 23:00 **Gast-WLAN ausschalten**“ (mit „WLAN-Steuerung erlauben“).
+
+## Netzwerknutzung
+
+Bei jeder Abfrage liest die Integration `Status.json`, das auf der Box öffentlich ist. Mit dem
+Passwort öffnet sie danach eine kurze Sitzung, liest die Geräteliste und meldet sich sofort ab: Der
+Speedport erlaubt nur eine Websitzung, und die Weboberfläche bleibt für dich frei. Das Passwort wird
+nie übertragen: Die Box schickt eine Challenge, die Integration antwortet mit einem SHA-256-Hash,
+und die Dateien sind mit dem Schlüssel der Sitzung verschlüsselt (AES-CCM). Nichts geht ins
+Internet.
+
+## Fehlerbehebung
+
+- **Der Speedport antwortet unter dieser Adresse nicht**: Prüfe die Adresse; versuche die
+  IP-Adresse statt `speedport.ip`.
+- **Keine Speedport-Weboberfläche unter dieser Adresse**: Ein anderes Gerät antwortet dort, oder
+  das Modell ist kein Speedport der Smart-Generation.
+- **Gerätepasswort abgelehnt**: Prüfe es auf dem Aufkleber oder in der Weboberfläche. Nach einer
+  Ablehnung wartet die Integration eine Stunde vor dem nächsten Versuch, damit die Box nicht sperrt;
+  Speichern der Konfiguration oder „Verbindung testen“ versucht es sofort.
+- **Zu viele fehlgeschlagene Anmeldungen**: Der Speedport sperrt jede Anmeldung eine Weile; warte
+  und teste dann erneut.
+- **Die Weboberfläche ist woanders offen**: Melde dich in deinem Browser von der Weboberfläche ab
+  (die Box erlaubt eine Sitzung); die Integration versucht es in fünf Minuten erneut.
+
+`LOG_LEVEL=debug` zeigt jede Abfrage in den Protokollen der Integration; nie das Passwort.
+
+## Grenzen
+
+- Ohne die Hardware entwickelt und getestet, gegen eine genaue Nachbildung der Weboberfläche (echte
+  Verschlüsselung, Sitzung, falsches Passwort, Sperre), gebaut aus echten Mitschnitten der im README
+  genannten Projekte.
+- Speedport Pro, die Speedport-W-Serie und Telekom-Router anderer Marken werden nicht unterstützt.
+- Die Anwesenheit folgt der Geräteliste der Box: Ein Gerät hinter einem Repeater einer anderen Marke
+  erscheint vielleicht nicht, und ein Handy mit zufälliger MAC-Adresse pro Netz erscheint unter
+  dieser Adresse.
+- Die Integration ändert weder WLAN-Namen noch -Schlüssel und liest das Telefon nicht.

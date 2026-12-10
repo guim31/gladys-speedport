@@ -16,7 +16,7 @@ its only runtime dependency. It started from the official JavaScript template.
 ```bash
 npm install
 npm test                                  # node --test, the built-in runner
-node --test test/devices.test.js          # one file
+node --test test/hub.test.js              # one file
 node --test --test-name-pattern "plug"    # tests whose name matches
 npm run lint                              # ESLint
 npm run format:check                      # Prettier, as the CI runs it
@@ -31,16 +31,24 @@ pushing.
 ## Architecture
 
 ```
-index.js                          SDK wiring only: handlers registered before connect()
-src/devices/index.js              registry of the device blueprints + dispatch helpers
-src/devices/<type>.js             one device type per file (buildDevice, onPoll, onSetValue...)
-src/scenes.js                     scene action handlers (manifest `scene_actions`)
-src/widgets.js                    dashboard widget handlers (manifest `widgets`)
-src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + normalization
-src/weather.js                    example driver (Open-Meteo)
-gladys-assistant-integration.json manifest: name, config_schema, actions, image...
-docs/en.md, docs/fr.md            user documentation, re-hosted by Gladys (mandatory)
-test/                             node --test, against the SDK's fake Gladys (integration-sdk/testing)
+index.js                          SDK wiring only (src/app.js)
+src/app.js                        registers every SDK handler, waits for the first reading
+src/hub.js                        the brain: timer, readings, publication, presence, commands, triggers
+src/presence.js                   presence with departure delay, never "away" on an outage
+src/devices.js                    device and feature payloads, names in four languages
+src/widgets.js                    dashboard widgets `box` and `presence`
+src/scenes.js                     scene actions (guest Wi-Fi on/off, reboot)
+src/texts.js                      ActionFailure, status, error and report texts (en/fr/de/es)
+src/config.js                     DEFAULT_CONFIG (mirrors the manifest) + address parsing
+src/speedport/codec.js            AES-CCM of the web interface, login proof, flattening
+src/speedport/client.js           sessions, protected files, commands, logout
+src/speedport/model.js            Status.json and DeviceList.json to plain objects
+src/speedport/http.js             the `request` seam (node:http/https)
+src/speedport/errors.js           error kinds (unreachable, not_speedport, auth, locked, busy…)
+gladys-assistant-integration.json manifest
+docs/{en,fr,de,es}.md             user documentation, re-hosted by Gladys
+test/helpers/fakeSpeedport.js     in-memory Speedport (real encryption, session, lock)
+test/fixtures/speedport/          real captures of a Smart 3 (anonymized), Smart 4 status
 .github/scripts/release.mjs       release helpers (manifest bump, changelog), tested in test/
 ```
 
@@ -259,3 +267,28 @@ long, et sur un « Sie »/« Ihr… » de politesse en allemand. Le store exige 
 - Docs `en`, `fr`, `de`, `es` avec les mêmes sections.
 - Chauffe, ouverture, sécurité : ne rien rendre pilotable « comme un thermostat » ou par un assistant
   vocal quand une erreur serait dangereuse (leçon d'OctoPrint).
+
+## Telekom Speedport (propre à cette intégration)
+
+- **Protocole** (Andre0512/speedport-api, hacki11/ioBroker.speedport) : fichiers `data/*.json` et
+  formulaires chiffrés en **AES-CCM**, clé de 32 octets en hex, nonce = 8 premiers octets de la clé,
+  pas de données associées, tag de 16 octets après le chiffré, le tout en hex. Clé fixe
+  `cdc0cac1…a190` pour `Status.json` et l'échange de login ; la **challenge** du login devient la clé
+  de la session. Login : `getChallenge=1`, puis `password=SHA-256(challenge:pw)` chiffré avec la
+  challenge (cookie `SessionID_R3`). Fichier protégé : jeton `_httoken` lu dans le HTML de sa page,
+  renvoyé en `?_tn=` ; commande : `httoken=` dans le formulaire chiffré. Certains firmwares servent du
+  JSON en clair : `decode()` accepte les deux. Vérifié octet pour octet sur les captures réelles d'un
+  Smart 3 (`test/codec.test.js`).
+- **Une seule session web** sur la box (`login_other` → BUSY, jamais forcée) : le client se connecte
+  pour chaque lecture de la liste des appareils ou chaque commande, puis `logout=byby` aussitôt.
+  `Status.json` se lit sans login (internet, DSL, débits, Wi-Fi, firmware).
+- **Verrouillage** : `login_locked` après plusieurs échecs. Après un mot de passe refusé, le hub attend
+  **une heure** (5 min pour verrou ou session prise) ; enregistrer la configuration ou « Tester la
+  connexion » réessaie tout de suite.
+- **Débits** : les champs de `Status.json` sont en bit/s (tests de speedport-api) ; `mbps()` les
+  ramène en Mbit/s. Unité à confirmer au premier retour réel. Sur fibre/hybride, pas de synchro DSL : débits `inet_*`.
+- **Interrupteurs Wi-Fi** publiés `read_only: false` même sans autorisation (Gladys fige `read_only` à
+  la création) : le hub refuse l'ordre en rouge et republie l'état de la box.
+- **Reboot** : une coupure de la connexion pendant l'envoi vaut succès (la box redémarre).
+- Développé **sans la box** : à vérifier au premier retour réel (formes de `DeviceList.json` du Smart 4,
+  noms exacts des champs Wi-Fi de `Modules.json`).
