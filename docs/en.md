@@ -1,61 +1,154 @@
-# Demo Devices Template
+# Telekom Speedport
 
-This is the user documentation of the integration. Gladys re-hosts this file
-and shows a permanent **Documentation** link to it in the Configuration screen
-(in the user's language, with English as the fallback) — it is when
-configuring that the user needs it most. Keep the short onboarding hints in
-the `section` blocks of the manifest `config_schema`; put the long
-step-by-step (screenshots, troubleshooting…) here.
+Follow your **Speedport** router from Deutsche Telekom in Gladys Assistant: who is at home, the
+state of Internet and of the DSL line, the rates, the Wi-Fi and guest Wi-Fi networks, and, when you
+allow it, the Wi-Fi switches and a reboot. Everything stays on your local network: the integration
+reads the web interface of the box, as your browser does, without any cloud.
 
-## What you get
+Developed without the hardware: feedback welcome, on
+[the issues of the project](https://github.com/guim31/gladys-speedport/issues). This integration is
+not affiliated with Deutsche Telekom.
 
-Six demo devices show up after installation: a weather station (real data
-from Open-Meteo), a switch, a dimmable light, a smart plug with power
-metering, a motion sensor and a camera.
+## Overview
+
+- **Presence**: each device you choose (a phone, a laptop, a wired NAS) becomes a presence sensor,
+  present while the Speedport lists it as connected, on its Wi-Fi or on a cable.
+- **Line**: Internet connected, DSL synchronised, the synchronisation rates of the line (or the
+  Internet rates on a fibre or hybrid access), how long the connection has been up.
+- **Wi-Fi**: the Wi-Fi and the guest Wi-Fi as two switches, **disabled by default**.
+- **Reboot, disabled by default**: from a scene or from the widget.
+- **Scenes**: a followed device arrived or left, Internet down and restored; guest Wi-Fi on and off.
+- **Widgets**: the Speedport, and the devices at home.
+
+## Requirements
+
+- A Speedport with the encrypted web interface of the Smart generation: **Speedport Smart 3**,
+  **Smart 4** and their variants (Smart 4 Plus, Smart 4 Typ A…). The older Speedport W 724V, W 921V
+  and the Speedport Pro (other firmware) are not supported.
+- The **device password** ("Gerätepasswort") of the web interface, printed on the label of the box
+  unless you changed it. Without it, only the state of Internet, of the line and of the Wi-Fi is
+  read.
+- Gladys Assistant 5.1 or later, on the same local network as the Speedport.
 
 ## Configuration
 
-1. Open the **Configuration** tab of the integration.
-2. Set the **latitude** and **longitude** the demo weather station should
-   observe (they default to Paris), and pick your temperature unit.
-   The **refresh interval** sets how often the weather station and the
-   plug's power are read: every 5 minutes by default, every minute at most.
-3. Save: the devices appear in the **Discovery** tab, ready to be added.
+- **Speedport address**: `speedport.ip` (default) or the IP address of the box, often
+  `192.168.2.1`, with `:port` if needed. The address copied from the browser works too. If Gladys
+  does not resolve `speedport.ip` (Docker with another DNS), enter the IP address.
+- **Device password**: the password of the web interface. Needed for the presence and the commands.
+- **Refresh interval**: 30 seconds to 5 minutes (1 minute by default).
+- **Departure delay (minutes)**: a device no longer seen counts as away only after this delay (5
+  minutes by default, 0 to 60).
+- **Allow the Wi-Fi control**: off by default. On, the Wi-Fi and Guest Wi-Fi switches, the scene
+  actions and the widget button may turn the networks on and off. Turning the Wi-Fi off cuts every
+  wireless device, Gladys too if it uses the Wi-Fi.
+- **Allow the reboot**: off by default. On, the scene action and the button of the widget may
+  restart the Speedport.
+- **Language of the names**: language of the device and feature names (French by default), fixed
+  when a device is added to Gladys.
 
-The **Prefer the local connection** toggle drives the demo plug: it reports
-the channel it actually uses as a badge (local or cloud), with an orange dot
-when it runs degraded (local refused, cloud fallback).
+## Devices
 
-## Actions
+Open the **Discovery** tab of the integration: the Speedport comes first, then the devices it
+knows, followed ones first, then the named ones, then the most recently seen (250 at most).
 
-- **Test the weather provider** — performs a live request to Open-Meteo and
-  shows the current temperature and humidity under the button.
-- **Identify a device** — pick one of your devices in the list and it will
-  signal itself (the demo light "blinks" in the logs).
+### The Speedport
 
-## Scenes
+Named after its model ("Speedport Smart 4"), with the features the box exposes:
 
-The integration adds its own cards to the scene editor (Gladys 5.1 or
-later), under the **Integrations** category:
+| Feature                | Meaning                                                    |
+| ---------------------- | ---------------------------------------------------------- |
+| Internet connected     | 1 while the box is online                                  |
+| DSL synchronised       | 1 while the DSL line is synchronised                       |
+| DSL sync download      | synchronisation rate of the line, download, in Mbit/s      |
+| DSL sync upload        | synchronisation rate of the line, upload, in Mbit/s        |
+| Internet download rate | rate of the Internet access (fibre, hybrid), in Mbit/s     |
+| Internet upload rate   | rate of the Internet access, upload, in Mbit/s             |
+| Connected for          | hours since the Internet connection started                |
+| Connected devices      | devices connected to the box (needs the password)          |
+| Firmware version       | the software version of the box                            |
+| Wi-Fi                  | switch of the Wi-Fi (needs the password and the allowance) |
+| Guest Wi-Fi            | switch of the guest Wi-Fi (same)                           |
 
-- **Motion detected** (trigger) — starts the scene when a demo motion sensor
-  sees something move. Optionally pick the sensor and what moved (person,
-  animal); left empty, any detection matches. The following actions can
-  read what moved with `{{triggerEvent.data.target}}`.
-- **Identify a device** (action) — makes the chosen device signal itself.
-  It returns whether the device could signal itself, so the following
-  actions can depend on it.
+A switch used while the control is not allowed is refused in red, and goes back to the state of
+the box.
 
-## Dashboard
+### Network devices (presence)
 
-Add the **Demo status** widget to a dashboard: it shows the live
-temperature of the weather station and the power of the office plug, the
-connection the plug currently uses (orange when degraded) and the observed
-location. Its **Identify the light** button makes the demo light signal
-itself.
+Each device you add gets one feature, **Presence**: 1 while the Speedport lists it as connected, 0
+once it has not been seen for the departure delay. A phone in sleep mode drops off the Wi-Fi for a
+few minutes: keep a delay of a few minutes. When the box cannot be read, the presences do not
+change.
+
+## Widgets
+
+- **Speedport**: download and upload rates, devices connected, the state of Internet and of the
+  DSL line, the Wi-Fi networks, the time online and the firmware, a guest Wi-Fi button when the
+  Wi-Fi control is allowed, and a **Reboot** button with confirmation when the reboot is allowed.
+  Settings: Show the rates of the line, Show the devices connected, Show DSL line, time online and
+  firmware, Show the Wi-Fi networks, Show the guest Wi-Fi button, Show the Reboot button.
+- **Devices at home**: the followed devices with the name you gave them in Gladys, present first,
+  and since when an away device left. Setting: all followed devices, or present devices only.
+
+## Scene triggers
+
+- **A followed device arrived**: one of the devices added to Gladys is connected again. Variables:
+  device, device name, MAC address, IP address.
+- **A followed device left**: one of the devices added to Gladys has not been seen for the
+  departure delay. Same variables.
+- **Internet down**: the Speedport goes offline.
+- **Internet restored**: the Speedport is online again. Variable: outage length (minutes).
+
+No event fires on the first reading after a start, only on a change.
+
+## Scene actions
+
+- **Turn on the guest Wi-Fi** and **Turn off the guest Wi-Fi**: need the device password and
+  "Allow the Wi-Fi control"; otherwise the scene shows the refusal in red.
+- **Reboot the Speedport**: restarts the box; Internet, telephone and network are cut for a few
+  minutes. Needs "Allow the reboot".
+
+## Configuration actions
+
+- **Test the connection**: reads the Speedport again (and logs in with the password), then shows the
+  model, the firmware, Internet, the DSL line, the number of devices and the commands allowed. A
+  failure shows in red with its reason.
+
+## Scene examples
+
+- "When **A followed device left** and nobody is present, turn off the lights."
+- "When **Internet down**, turn on a lamp in red; when **Internet restored**, send me how long it
+  lasted."
+- "Every evening at 23:00, **Turn off the guest Wi-Fi**" (with "Allow the Wi-Fi control").
+
+## Network use
+
+At each reading, the integration reads `Status.json`, public on the box. With the password, it then
+opens a short session, reads the device list and logs out at once: the Speedport accepts a single
+web session, and the web interface stays free for you. The password never travels: the box sends a
+challenge, the integration answers with a SHA-256 hash, and the files are encrypted (AES-CCM) with
+the key of the session. Nothing goes to the Internet.
 
 ## Troubleshooting
 
-The integration logs everything it does: check the integration logs from the
-Gladys UI (or `docker logs` on the host) with `LOG_LEVEL=debug` for the full
-detail.
+- **The Speedport does not answer at this address**: check the address; try the IP address instead
+  of `speedport.ip`.
+- **No Speedport web interface at this address**: another device answers there, or the model is not
+  a Smart generation Speedport.
+- **Device password refused**: check it on the label or in the web interface. After a refusal the
+  integration waits one hour before trying again, so the box does not lock; saving the
+  configuration or "Test the connection" tries at once.
+- **Too many failed logins**: the Speedport refuses any login for a while; wait, then test again.
+- **The web interface is open elsewhere**: log out of the web interface in your browser (the box
+  accepts one session); the integration tries again in five minutes.
+
+`LOG_LEVEL=debug` shows every reading in the logs of the integration; never the password.
+
+## Limits
+
+- Developed and tested without the hardware. The encryption and the login are checked byte for byte against real captures of a Speedport Smart 3; the device list, the Wi-Fi commands, the reboot and the lock follow the libraries credited in the README, and are tested against a simulation of the box: to be confirmed on a real box.
+- The Speedport Pro, the Speedport W series and the Telekom routers of other brands are not
+  supported.
+- The presence follows the device list of the box: a device behind a repeater of another brand may
+  not appear, and a phone with a random MAC address per network shows under that address.
+- The integration cannot change the Wi-Fi names or keys, nor read the telephone.

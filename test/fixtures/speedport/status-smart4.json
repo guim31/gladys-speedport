@@ -1,0 +1,112 @@
+[
+  {
+    "vartype": "value",
+    "varid": "device_name",
+    "varvalue": "Speedport Smart 4"
+  },
+  {
+    "vartype": "value",
+    "varid": "serial_number",
+    "varvalue": "S000000000000001"
+  },
+  {
+    "vartype": "value",
+    "varid": "firmware_version",
+    "varvalue": "010139.4.4.000.0"
+  },
+  {
+    "vartype": "value",
+    "varid": "rebooting",
+    "varvalue": "0"
+  },
+  {
+    "vartype": "status",
+    "varid": "loginstate",
+    "varvalue": "0"
+  },
+  {
+    "vartype": "value",
+    "varid": "router_state",
+    "varvalue": "OK"
+  },
+  {
+    "vartype": "value",
+    "varid": "dsl_link_status",
+    "varvalue": "online"
+  },
+  {
+    "vartype": "status",
+    "varid": "onlinestatus",
+    "varvalue": "online"
+  },
+  {
+    "vartype": "value",
+    "varid": "dsl_downstream",
+    "varvalue": "204413000"
+  },
+  {
+    "vartype": "value",
+    "varid": "dsl_upstream",
+    "varvalue": "42460000"
+  },
+  {
+    "vartype": "value",
+    "varid": "inet_download",
+    "varvalue": "192412000"
+  },
+  {
+    "vartype": "value",
+    "varid": "inet_upload",
+    "varvalue": "39967000"
+  },
+  {
+    "vartype": "value",
+    "varid": "inet_uptime",
+    "varvalue": "2026-11-28 04:12:09"
+  },
+  {
+    "vartype": "value",
+    "varid": "dsl_pop",
+    "varvalue": "Testcity"
+  },
+  {
+    "vartype": "option",
+    "varid": "dualstack",
+    "varvalue": "1"
+  },
+  {
+    "vartype": "option",
+    "varid": "use_lte",
+    "varvalue": "0"
+  },
+  {
+    "vartype": "option",
+    "varid": "use_wlan",
+    "varvalue": "1"
+  },
+  {
+    "vartype": "value",
+    "varid": "wlan_ssid",
+    "varvalue": "Example-Home"
+  },
+  {
+    "vartype": "option",
+    "varid": "wlan_guest_active",
+    "varvalue": "0"
+  },
+  {
+    "vartype": "value",
+    "varid": "wlan_guest_ssid",
+    "varvalue": "Example-Guest"
+  },
+  {
+    "vartype": "option",
+    "varid": "wlan_office_active",
+    "varvalue": "0"
+  },
+  {
+    "vartype": "value",
+    "varid": "domain_name",
+    "varvalue": "speedport.ip"
+  }
+]

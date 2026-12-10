@@ -1,177 +1,650 @@
 {
   "manifest_version": 1,
   "type": "device",
-  "name": "Demo Devices Template",
+  "name": "Telekom Speedport",
   "description": {
-    "en": "Starter template showing sensors, a switch, a dimmable light and a smart plug.",
-    "fr": "Template de démarrage : capteurs, interrupteur, lampe variable et prise connectée."
+    "en": "Speedport routers: presence of your devices, Internet and DSL line, Wi-Fi and guest Wi-Fi, reboot.",
+    "fr": "Box Speedport : présence des appareils, Internet et ligne DSL, Wi-Fi et Wi-Fi invités, redémarrage.",
+    "de": "Speedport-Router: Anwesenheit deiner Geräte, Internet und DSL-Leitung, WLAN und Gast-WLAN, Neustart.",
+    "es": "Routers Speedport: presencia, Internet y línea DSL, Wi-Fi y Wi-Fi de invitados, reinicio."
   },
   "version": "1.0.0",
-  "docker_image": "ghcr.io/gladysassistant/integration-template-js:1.0.0",
+  "docker_image": "ghcr.io/guim31/gladys-speedport:1.0.0",
   "gladys_version": ">=5.1.0",
-  "cover_image": "https://raw.githubusercontent.com/GladysAssistant/integration-template-js/master/cover.png",
-  "categories": ["lighting", "security", "environment"],
-  "transports": ["local", "cloud"],
+  "cover_image": "https://raw.githubusercontent.com/guim31/gladys-speedport/main/cover.png",
+  "categories": ["network"],
+  "transports": ["local"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Your Speedport",
+        "fr": "Votre Speedport",
+        "de": "Dein Speedport",
+        "es": "Su Speedport"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "Speedport routers of Deutsche Telekom (Speedport Smart 3, Smart 4 and their variants), through their web interface, on the local network.",
+        "fr": "Box Speedport de Deutsche Telekom (Speedport Smart 3, Smart 4 et leurs variantes), par leur interface web, sur le réseau local.",
+        "de": "Speedport-Router der Deutschen Telekom (Speedport Smart 3, Smart 4 und ihre Varianten), über ihre Weboberfläche im lokalen Netz.",
+        "es": "Routers Speedport de Deutsche Telekom (Speedport Smart 3, Smart 4 y sus variantes), por su interfaz web, en la red local."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://github.com/guim31/gladys-speedport#readme",
+          "label": {
+            "en": "Documentation",
+            "fr": "Documentation",
+            "de": "Dokumentation",
+            "es": "Documentación"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "host",
+      "type": "string",
+      "label": {
+        "en": "Speedport address",
+        "fr": "Adresse du Speedport",
+        "de": "Adresse des Speedport",
+        "es": "Dirección del Speedport"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
+      "description": {
+        "en": "Local address of the web interface: speedport.ip or its IP address (often 192.168.2.1), with :port if needed.",
+        "fr": "Adresse locale de l'interface web : speedport.ip ou son adresse IP (souvent 192.168.2.1), avec :port au besoin.",
+        "de": "Lokale Adresse der Weboberfläche: speedport.ip oder ihre IP-Adresse (oft 192.168.2.1), bei Bedarf mit :Port.",
+        "es": "Dirección local de la interfaz web: speedport.ip o su dirección IP (a menudo 192.168.2.1), con :puerto si hace falta."
+      },
+      "placeholder": {
+        "en": "e.g. 192.168.2.1",
+        "fr": "ex. 192.168.2.1",
+        "de": "z. B. 192.168.2.1",
+        "es": "p. ej. 192.168.2.1"
+      },
       "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "default": "speedport.ip"
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "password",
+      "type": "secret",
+      "label": {
+        "en": "Device password",
+        "fr": "Mot de passe de l'appareil",
+        "de": "Gerätepasswort",
+        "es": "Contraseña del dispositivo"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
+      "description": {
+        "en": "The password of the web interface (\"Gerätepasswort\" on the label of the box). Needed for the presence and the commands.",
+        "fr": "Le mot de passe de l'interface web (« Gerätepasswort » sur l'étiquette de la box). Nécessaire pour la présence et les commandes.",
+        "de": "Das Passwort der Weboberfläche (Gerätepasswort auf dem Aufkleber der Box). Nötig für Anwesenheit und Befehle.",
+        "es": "La contraseña de la interfaz web («Gerätepasswort» en la etiqueta del router). Necesaria para la presencia y los comandos."
+      }
     },
     {
-      "key": "unit",
+      "key": "poll_interval",
       "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
-      "required": false,
-      "default": "celsius",
+      "label": {
+        "en": "Refresh interval",
+        "fr": "Intervalle de rafraîchissement",
+        "de": "Aktualisierungsintervall",
+        "es": "Intervalo de actualización"
+      },
+      "description": {
+        "en": "How often the Speedport is read. With the password, each reading opens and closes a short session.",
+        "fr": "Fréquence de lecture du Speedport. Avec le mot de passe, chaque lecture ouvre et ferme une courte session.",
+        "de": "Wie oft der Speedport abgefragt wird. Mit Passwort öffnet und schließt jede Abfrage eine kurze Sitzung.",
+        "es": "Frecuencia de lectura del Speedport. Con la contraseña, cada lectura abre y cierra una sesión corta."
+      },
+      "default": "60",
       "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
+        {
+          "value": "30",
+          "label": {
+            "en": "30 seconds",
+            "fr": "30 secondes",
+            "de": "30 Sekunden",
+            "es": "30 segundos"
+          }
+        },
+        {
+          "value": "60",
+          "label": {
+            "en": "1 minute",
+            "fr": "1 minute",
+            "de": "1 Minute",
+            "es": "1 minuto"
+          }
+        },
+        {
+          "value": "120",
+          "label": {
+            "en": "2 minutes",
+            "fr": "2 minutes",
+            "de": "2 Minuten",
+            "es": "2 minutos"
+          }
+        },
+        {
+          "value": "300",
+          "label": {
+            "en": "5 minutes",
+            "fr": "5 minutes",
+            "de": "5 Minuten",
+            "es": "5 minutos"
+          }
+        }
       ]
     },
     {
-      "key": "poll_frequency",
-      "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
-      "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+      "key": "presence_section",
+      "type": "section",
+      "label": {
+        "en": "Presence",
+        "fr": "Présence",
+        "de": "Anwesenheit",
+        "es": "Presencia"
       },
-      "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
+      "description": {
+        "en": "Add the devices to follow from the Discovery tab: each one becomes a presence sensor, present while the Speedport lists it as connected (Wi-Fi or cable).",
+        "fr": "Ajoutez les appareils à suivre depuis l'onglet Découverte : chacun devient un capteur de présence, présent tant que le Speedport le voit connecté (Wi-Fi ou câble).",
+        "de": "Füge die zu verfolgenden Geräte im Tab „Entdecken“ hinzu: Jedes wird ein Anwesenheitssensor, anwesend, solange der Speedport es als verbunden zeigt (WLAN oder Kabel).",
+        "es": "Añada los dispositivos que quiera seguir desde la pestaña Descubrir: cada uno se convierte en un sensor de presencia, presente mientras el Speedport lo ve conectado (Wi-Fi o cable)."
+      }
+    },
+    {
+      "key": "away_delay",
+      "type": "number",
+      "label": {
+        "en": "Departure delay (minutes)",
+        "fr": "Délai de départ (minutes)",
+        "de": "Abwesenheitsverzögerung (Minuten)",
+        "es": "Retardo de salida (minutos)"
+      },
+      "description": {
+        "en": "A device no longer seen counts as away only after this delay: a phone asleep leaves the Wi-Fi for a few minutes.",
+        "fr": "Un appareil qui n'est plus vu ne compte comme absent qu'après ce délai : un téléphone en veille quitte le Wi-Fi quelques minutes.",
+        "de": "Ein nicht mehr gesehenes Gerät gilt erst nach dieser Verzögerung als abwesend: Ein schlafendes Handy verlässt das WLAN für ein paar Minuten.",
+        "es": "Un dispositivo que ya no se ve solo cuenta como ausente tras este retardo: un teléfono en reposo deja el Wi-Fi unos minutos."
+      },
+      "default": 5,
+      "min": 0,
+      "max": 60
+    },
+    {
+      "key": "control_section",
+      "type": "section",
+      "label": {
+        "en": "Commands",
+        "fr": "Commandes",
+        "de": "Befehle",
+        "es": "Comandos"
+      },
+      "description": {
+        "en": "Off by default: the integration only reads the Speedport. Each command needs the device password.",
+        "fr": "Désactivées par défaut : l'intégration ne fait que lire le Speedport. Chaque commande demande le mot de passe de l'appareil.",
+        "de": "Standardmäßig aus: Die Integration liest den Speedport nur. Jeder Befehl braucht das Gerätepasswort.",
+        "es": "Desactivados por defecto: la integración solo lee el Speedport. Cada comando requiere la contraseña del dispositivo."
+      }
+    },
+    {
+      "key": "allow_wifi_control",
+      "type": "boolean",
+      "label": {
+        "en": "Allow the Wi-Fi control",
+        "fr": "Autoriser le pilotage du Wi-Fi",
+        "de": "WLAN-Steuerung erlauben",
+        "es": "Permitir el control del Wi-Fi"
+      },
+      "description": {
+        "en": "On, the Wi-Fi and Guest Wi-Fi switches, the scenes and the widget may turn the networks on and off. Turning the Wi-Fi off cuts every wireless device, Gladys too if it uses it.",
+        "fr": "Activé, les interrupteurs Wi-Fi et Wi-Fi invités, les scènes et le widget peuvent allumer et couper les réseaux. Couper le Wi-Fi déconnecte tous les appareils sans fil, Gladys aussi s'il l'utilise.",
+        "de": "Eingeschaltet können die Schalter WLAN und Gast-WLAN, Szenen und das Widget die Netze ein- und ausschalten. WLAN aus trennt alle Funkgeräte, auch Gladys, wenn es WLAN nutzt.",
+        "es": "Activado, los interruptores Wi-Fi y Wi-Fi de invitados, las escenas y el widget pueden encender y apagar las redes. Apagar el Wi-Fi desconecta todos los dispositivos inalámbricos, Gladys también si lo usa."
+      },
+      "default": false
+    },
+    {
+      "key": "allow_reboot",
+      "type": "boolean",
+      "label": {
+        "en": "Allow the reboot",
+        "fr": "Autoriser le redémarrage",
+        "de": "Neustart erlauben",
+        "es": "Permitir el reinicio"
+      },
+      "description": {
+        "en": "On, a scene or the widget may restart the Speedport (Internet, telephone and network cut for a few minutes).",
+        "fr": "Activé, une scène ou le widget peut redémarrer le Speedport (Internet, téléphone et réseau coupés quelques minutes).",
+        "de": "Eingeschaltet kann eine Szene oder das Widget den Speedport neu starten (Internet, Telefon und Netz ein paar Minuten weg).",
+        "es": "Activado, una escena o el widget puede reiniciar el Speedport (Internet, teléfono y red cortados unos minutos)."
+      },
+      "default": false
+    },
+    {
+      "key": "language",
+      "type": "select",
+      "label": {
+        "en": "Language of the names",
+        "fr": "Langue des noms",
+        "de": "Sprache der Namen",
+        "es": "Idioma de los nombres"
+      },
+      "description": {
+        "en": "Language of the device and feature names, set when a device is added to Gladys.",
+        "fr": "Langue des noms d'appareils et de fonctionnalités, fixés quand un appareil est ajouté à Gladys.",
+        "de": "Sprache der Geräte- und Funktionsnamen, festgelegt, wenn ein Gerät zu Gladys hinzugefügt wird.",
+        "es": "Idioma de los nombres de dispositivos y funciones, fijados cuando se añade un dispositivo a Gladys."
+      },
+      "default": "fr",
+      "options": [
+        {
+          "value": "en",
+          "label": {
+            "en": "English",
+            "fr": "English",
+            "de": "English",
+            "es": "English"
+          }
+        },
+        {
+          "value": "fr",
+          "label": {
+            "en": "Français",
+            "fr": "Français",
+            "de": "Français",
+            "es": "Français"
+          }
+        },
+        {
+          "value": "de",
+          "label": {
+            "en": "Deutsch",
+            "fr": "Deutsch",
+            "de": "Deutsch",
+            "es": "Deutsch"
+          }
+        },
+        {
+          "value": "es",
+          "label": {
+            "en": "Español",
+            "fr": "Español",
+            "de": "Español",
+            "es": "Español"
+          }
+        }
+      ]
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
+      "timeout_seconds": 60
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
-      "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+      "key": "device_arrived",
+      "label": {
+        "en": "A followed device arrived",
+        "fr": "Un appareil suivi est arrivé",
+        "de": "Ein verfolgtes Gerät ist angekommen",
+        "es": "Ha llegado un dispositivo seguido"
       },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
-        },
-        {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
-          "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
-          ]
-        }
-      ],
+      "description": {
+        "en": "One of the devices added to Gladys is connected to the Speedport again.",
+        "fr": "Un des appareils ajoutés à Gladys est de nouveau connecté au Speedport.",
+        "de": "Eines der zu Gladys hinzugefügten Geräte ist wieder mit dem Speedport verbunden.",
+        "es": "Uno de los dispositivos añadidos a Gladys vuelve a estar conectado al Speedport."
+      },
       "variables": [
         {
-          "key": "target",
+          "key": "device",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "Device",
+            "fr": "Appareil",
+            "de": "Gerät",
+            "es": "Dispositivo"
+          }
+        },
+        {
+          "key": "name",
+          "type": "string",
+          "label": {
+            "en": "Device name",
+            "fr": "Nom de l'appareil",
+            "de": "Gerätename",
+            "es": "Nombre del dispositivo"
+          }
+        },
+        {
+          "key": "mac",
+          "type": "string",
+          "label": {
+            "en": "MAC address",
+            "fr": "Adresse MAC",
+            "de": "MAC-Adresse",
+            "es": "Dirección MAC"
+          }
+        },
+        {
+          "key": "ip",
+          "type": "string",
+          "label": {
+            "en": "IP address",
+            "fr": "Adresse IP",
+            "de": "IP-Adresse",
+            "es": "Dirección IP"
+          }
+        }
+      ]
+    },
+    {
+      "key": "device_left",
+      "label": {
+        "en": "A followed device left",
+        "fr": "Un appareil suivi est parti",
+        "de": "Ein verfolgtes Gerät ist gegangen",
+        "es": "Se ha ido un dispositivo seguido"
+      },
+      "description": {
+        "en": "One of the devices added to Gladys has not been seen by the Speedport for the departure delay.",
+        "fr": "Un des appareils ajoutés à Gladys n'est plus vu par le Speedport depuis le délai de départ.",
+        "de": "Eines der zu Gladys hinzugefügten Geräte wurde während der Abwesenheitsverzögerung nicht mehr vom Speedport gesehen.",
+        "es": "Uno de los dispositivos añadidos a Gladys no ha sido visto por el Speedport durante el retardo de salida."
+      },
+      "variables": [
+        {
+          "key": "device",
+          "type": "string",
+          "label": {
+            "en": "Device",
+            "fr": "Appareil",
+            "de": "Gerät",
+            "es": "Dispositivo"
+          }
+        },
+        {
+          "key": "name",
+          "type": "string",
+          "label": {
+            "en": "Device name",
+            "fr": "Nom de l'appareil",
+            "de": "Gerätename",
+            "es": "Nombre del dispositivo"
+          }
+        },
+        {
+          "key": "mac",
+          "type": "string",
+          "label": {
+            "en": "MAC address",
+            "fr": "Adresse MAC",
+            "de": "MAC-Adresse",
+            "es": "Dirección MAC"
+          }
+        },
+        {
+          "key": "ip",
+          "type": "string",
+          "label": {
+            "en": "IP address",
+            "fr": "Adresse IP",
+            "de": "IP-Adresse",
+            "es": "Dirección IP"
+          }
+        }
+      ]
+    },
+    {
+      "key": "internet_down",
+      "label": {
+        "en": "Internet down",
+        "fr": "Internet coupé",
+        "de": "Internet ausgefallen",
+        "es": "Internet cortado"
+      },
+      "description": {
+        "en": "The Speedport loses its Internet connection.",
+        "fr": "Le Speedport perd sa connexion Internet.",
+        "de": "Der Speedport verliert seine Internetverbindung.",
+        "es": "El Speedport pierde su conexión a Internet."
+      },
+      "variables": []
+    },
+    {
+      "key": "internet_up",
+      "label": {
+        "en": "Internet restored",
+        "fr": "Internet rétabli",
+        "de": "Internet wiederhergestellt",
+        "es": "Internet restablecido"
+      },
+      "description": {
+        "en": "The Speedport is online again, with the length of the outage.",
+        "fr": "Le Speedport est de nouveau en ligne, avec la durée de la coupure.",
+        "de": "Der Speedport ist wieder online, mit der Dauer des Ausfalls.",
+        "es": "El Speedport vuelve a estar en línea, con la duración del corte."
+      },
+      "variables": [
+        {
+          "key": "down_minutes",
+          "type": "number",
+          "label": {
+            "en": "Outage length (minutes)",
+            "fr": "Durée de la coupure (minutes)",
+            "de": "Dauer des Ausfalls (Minuten)",
+            "es": "Duración del corte (minutos)"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "guest_wifi_on",
+      "label": {
+        "en": "Turn on the guest Wi-Fi",
+        "fr": "Activer le Wi-Fi invités",
+        "de": "Gast-WLAN einschalten",
+        "es": "Activar el Wi-Fi de invitados"
       },
-      "timeout_seconds": 15,
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ],
-      "outputs": [
-        {
-          "key": "signalled",
-          "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
-        }
-      ]
+      "description": {
+        "en": "Turns the guest Wi-Fi of the Speedport on. Needs \"Allow the Wi-Fi control\".",
+        "fr": "Active le Wi-Fi invités du Speedport. Nécessite « Autoriser le pilotage du Wi-Fi ».",
+        "de": "Schaltet das Gast-WLAN des Speedport ein. Braucht „WLAN-Steuerung erlauben“.",
+        "es": "Activa el Wi-Fi de invitados del Speedport. Requiere «Permitir el control del Wi-Fi»."
+      },
+      "timeout_seconds": 60
+    },
+    {
+      "key": "guest_wifi_off",
+      "label": {
+        "en": "Turn off the guest Wi-Fi",
+        "fr": "Couper le Wi-Fi invités",
+        "de": "Gast-WLAN ausschalten",
+        "es": "Desactivar el Wi-Fi de invitados"
+      },
+      "description": {
+        "en": "Turns the guest Wi-Fi of the Speedport off. Needs \"Allow the Wi-Fi control\".",
+        "fr": "Coupe le Wi-Fi invités du Speedport. Nécessite « Autoriser le pilotage du Wi-Fi ».",
+        "de": "Schaltet das Gast-WLAN des Speedport aus. Braucht „WLAN-Steuerung erlauben“.",
+        "es": "Desactiva el Wi-Fi de invitados del Speedport. Requiere «Permitir el control del Wi-Fi»."
+      },
+      "timeout_seconds": 60
+    },
+    {
+      "key": "reboot_box",
+      "label": {
+        "en": "Reboot the Speedport",
+        "fr": "Redémarrer le Speedport",
+        "de": "Speedport neu starten",
+        "es": "Reiniciar el Speedport"
+      },
+      "description": {
+        "en": "Restarts the Speedport: the network is cut for a few minutes. Needs \"Allow the reboot\".",
+        "fr": "Redémarre le Speedport : le réseau est coupé quelques minutes. Nécessite « Autoriser le redémarrage ».",
+        "de": "Startet den Speedport neu: Das Netzwerk ist ein paar Minuten weg. Braucht „Neustart erlauben“.",
+        "es": "Reinicia el Speedport: la red se corta unos minutos. Requiere «Permitir el reinicio»."
+      },
+      "timeout_seconds": 60
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
+      "key": "box",
+      "label": {
+        "en": "Speedport",
+        "fr": "Speedport",
+        "de": "Speedport",
+        "es": "Speedport"
+      },
       "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+        "en": "Internet, line rates, devices, Wi-Fi, time online, guest Wi-Fi and reboot buttons.",
+        "fr": "Internet, débits de la ligne, appareils, Wi-Fi, durée, boutons Wi-Fi invités et redémarrage.",
+        "de": "Internet, Leitungsraten, Geräte, WLAN, Onlinezeit, Tasten für Gast-WLAN und Neustart.",
+        "es": "Internet, velocidades, dispositivos, Wi-Fi, tiempo, botones Wi-Fi invitados y reinicio."
       },
       "icon": "activity",
-      "action_timeout_seconds": 15
+      "action_timeout_seconds": 60,
+      "settings": [
+        {
+          "key": "show_rates",
+          "type": "boolean",
+          "label": {
+            "en": "Show the rates of the line",
+            "fr": "Afficher les débits de la ligne",
+            "de": "Leitungsraten anzeigen",
+            "es": "Mostrar las velocidades de la línea"
+          },
+          "default": true
+        },
+        {
+          "key": "show_devices",
+          "type": "boolean",
+          "label": {
+            "en": "Show the devices connected",
+            "fr": "Afficher les appareils connectés",
+            "de": "Verbundene Geräte anzeigen",
+            "es": "Mostrar los dispositivos conectados"
+          },
+          "default": true
+        },
+        {
+          "key": "show_details",
+          "type": "boolean",
+          "label": {
+            "en": "Show DSL line, time online and firmware",
+            "fr": "Afficher ligne DSL, durée et firmware",
+            "de": "DSL-Leitung, Onlinezeit und Firmware anzeigen",
+            "es": "Mostrar línea DSL, tiempo y firmware"
+          },
+          "default": true
+        },
+        {
+          "key": "show_wifi",
+          "type": "boolean",
+          "label": {
+            "en": "Show the Wi-Fi networks",
+            "fr": "Afficher les réseaux Wi-Fi",
+            "de": "WLAN-Netze anzeigen",
+            "es": "Mostrar las redes Wi-Fi"
+          },
+          "default": true
+        },
+        {
+          "key": "show_guest_wifi",
+          "type": "boolean",
+          "label": {
+            "en": "Show the guest Wi-Fi button",
+            "fr": "Afficher le bouton Wi-Fi invités",
+            "de": "Taste Gast-WLAN anzeigen",
+            "es": "Mostrar el botón Wi-Fi invitados"
+          },
+          "description": {
+            "en": "Only when the Wi-Fi control is allowed in the configuration.",
+            "fr": "Seulement si le pilotage du Wi-Fi est autorisé dans la configuration.",
+            "de": "Nur wenn die WLAN-Steuerung in der Konfiguration erlaubt ist.",
+            "es": "Solo si el control del Wi-Fi está permitido en la configuración."
+          },
+          "default": true
+        },
+        {
+          "key": "show_reboot",
+          "type": "boolean",
+          "label": {
+            "en": "Show the Reboot button",
+            "fr": "Afficher le bouton Redémarrer",
+            "de": "Taste Neu starten anzeigen",
+            "es": "Mostrar el botón Reiniciar"
+          },
+          "description": {
+            "en": "Only when the reboot is allowed in the configuration.",
+            "fr": "Seulement si le redémarrage est autorisé dans la configuration.",
+            "de": "Nur wenn der Neustart in der Konfiguration erlaubt ist.",
+            "es": "Solo si el reinicio está permitido en la configuración."
+          },
+          "default": true
+        }
+      ]
+    },
+    {
+      "key": "presence",
+      "label": {
+        "en": "Devices at home",
+        "fr": "Appareils présents",
+        "de": "Geräte zu Hause",
+        "es": "Dispositivos en casa"
+      },
+      "description": {
+        "en": "The devices followed as presence sensors, present first.",
+        "fr": "Les appareils suivis comme capteurs de présence, présents d'abord.",
+        "de": "Die als Anwesenheitssensoren verfolgten Geräte, anwesende zuerst.",
+        "es": "Los dispositivos seguidos como sensores de presencia, presentes primero."
+      },
+      "icon": "users",
+      "settings": [
+        {
+          "key": "show",
+          "type": "select",
+          "label": {
+            "en": "Show",
+            "fr": "Afficher",
+            "de": "Anzeigen",
+            "es": "Mostrar"
+          },
+          "default": "all",
+          "options": [
+            {
+              "value": "all",
+              "label": {
+                "en": "All followed devices",
+                "fr": "Tous les appareils suivis",
+                "de": "Alle verfolgten Geräte",
+                "es": "Todos los dispositivos seguidos"
+              }
+            },
+            {
+              "value": "present",
+              "label": {
+                "en": "Present devices only",
+                "fr": "Appareils présents seulement",
+                "de": "Nur anwesende Geräte",
+                "es": "Solo dispositivos presentes"
+              }
+            }
+          ]
+        }
+      ]
     }
   ]
 }

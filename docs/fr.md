@@ -1,67 +1,163 @@
-# Template de démonstration
+# Telekom Speedport
 
-Ceci est la documentation utilisateur de l'intégration. Gladys ré-héberge ce
-fichier et affiche un lien **Documentation** permanent vers lui dans l'écran
-de configuration (dans la langue de l'utilisateur, avec l'anglais en repli) —
-c'est au moment de configurer que l'utilisateur en a le plus besoin. Gardez
-les courtes indications d'accueil dans les blocs `section` du `config_schema`
-du manifest ; mettez ici le pas-à-pas détaillé (captures d'écran, dépannage…).
+Suivez votre box **Speedport** de Deutsche Telekom dans Gladys Assistant : qui est à la maison,
+l'état d'Internet et de la ligne DSL, les débits, le Wi-Fi et le Wi-Fi invités, et, si vous
+l'autorisez, le pilotage du Wi-Fi et un redémarrage. Tout reste sur votre réseau local :
+l'intégration lit l'interface web de la box, comme votre navigateur, sans aucun cloud.
 
-## Ce que vous obtenez
+Développée sans le matériel : vos retours sont les bienvenus, sur
+[les issues du projet](https://github.com/guim31/gladys-speedport/issues). Cette intégration n'est
+pas affiliée à Deutsche Telekom.
 
-Six appareils de démonstration apparaissent après l'installation : une
-station météo (vraies données Open-Meteo), un interrupteur, une lampe
-variable, une prise connectée avec mesure de puissance, un détecteur de
-mouvement et une caméra.
+## Présentation
+
+- **Présence** : chaque appareil choisi (un téléphone, un portable, un NAS en câble) devient un
+  capteur de présence, présent tant que le Speedport le voit connecté, en Wi-Fi ou en câble.
+- **Ligne** : Internet connecté, ligne DSL synchronisée, débits de synchronisation de la ligne (ou
+  débits Internet sur un accès fibre ou hybride), durée de la connexion.
+- **Wi-Fi** : le Wi-Fi et le Wi-Fi invités en deux interrupteurs, **pilotage désactivé par
+  défaut**.
+- **Redémarrage, désactivé par défaut** : depuis une scène ou le widget.
+- **Scènes** : un appareil suivi arrive ou part, Internet coupé puis rétabli ; Wi-Fi invités activé
+  ou coupé.
+- **Widgets** : le Speedport, et les appareils présents.
+
+## Prérequis
+
+- Un Speedport à l'interface web chiffrée de la génération Smart : **Speedport Smart 3**,
+  **Smart 4** et leurs variantes (Smart 4 Plus, Smart 4 Typ A…). Les anciens Speedport W 724V,
+  W 921V et le Speedport Pro (autre firmware) ne sont pas pris en charge.
+- Le **mot de passe de l'appareil** (« Gerätepasswort ») de l'interface web, imprimé sur
+  l'étiquette de la box si vous ne l'avez pas changé. Sans lui, seuls l'état d'Internet, de la ligne
+  et du Wi-Fi sont lus.
+- Gladys Assistant 5.1 ou plus récent, sur le même réseau local que le Speedport.
 
 ## Configuration
 
-1. Ouvrez l'onglet **Configuration** de l'intégration.
-2. Renseignez la **latitude** et la **longitude** que la station météo de
-   démonstration doit observer (Paris par défaut), et choisissez votre unité
-   de température. L'**intervalle de rafraîchissement** règle la fréquence
-   de lecture de la station météo et de la puissance de la prise : toutes
-   les 5 minutes par défaut, toutes les minutes au plus.
-3. Enregistrez : les appareils apparaissent dans l'onglet **Découverte**,
-   prêts à être ajoutés.
+- **Adresse du Speedport** : `speedport.ip` (par défaut) ou l'adresse IP de la box, souvent
+  `192.168.2.1`, avec `:port` au besoin. L'adresse copiée depuis le navigateur fonctionne aussi. Si
+  Gladys ne résout pas `speedport.ip` (Docker avec un autre DNS), saisissez l'adresse IP.
+- **Mot de passe de l'appareil** : celui de l'interface web. Nécessaire pour la présence et les
+  commandes.
+- **Intervalle de rafraîchissement** : de 30 secondes à 5 minutes (1 minute par défaut).
+- **Délai de départ (minutes)** : un appareil qui n'est plus vu ne compte comme absent qu'après ce
+  délai (5 minutes par défaut, de 0 à 60).
+- **Autoriser le pilotage du Wi-Fi** : désactivé par défaut. Activé, les interrupteurs Wi-Fi et
+  Wi-Fi invités, les actions de scène et le bouton du widget peuvent allumer et couper les réseaux.
+  Couper le Wi-Fi déconnecte tous les appareils sans fil, Gladys aussi s'il passe par le Wi-Fi.
+- **Autoriser le redémarrage** : désactivé par défaut. Activé, l'action de scène et le bouton du
+  widget peuvent redémarrer le Speedport.
+- **Langue des noms** : langue des noms d'appareils et de fonctionnalités (français par défaut),
+  figée quand un appareil est ajouté à Gladys.
 
-Le réglage **Préférer la connexion locale** pilote la prise de
-démonstration : elle affiche en badge le canal réellement utilisé (local ou
-cloud), avec un point orange quand elle fonctionne en mode dégradé (local
-refusé, bascule cloud).
+## Appareils
 
-## Actions
+Ouvrez l'onglet **Découverte** de l'intégration : le Speedport vient en premier, puis les appareils
+qu'il connaît, les suivis d'abord, puis les nommés, puis les plus récemment vus (250 au plus).
 
-- **Tester le fournisseur météo** — effectue une requête en direct vers
-  Open-Meteo et affiche la température et l'humidité actuelles sous le
-  bouton.
-- **Identifier un appareil** — choisissez un de vos appareils dans la liste
-  et il se signale (la lampe de démonstration « clignote » dans les logs).
+### Le Speedport
 
-## Scènes
+Nommé d'après son modèle (« Speedport Smart 4 »), avec les fonctionnalités que la box expose :
 
-L'intégration ajoute ses propres cartes à l'éditeur de scènes (Gladys 5.1
-ou plus récent), dans la catégorie **Intégrations** :
+| Fonctionnalité            | Signification                                               |
+| ------------------------- | ----------------------------------------------------------- |
+| Internet connecté         | 1 tant que la box est en ligne                              |
+| Ligne DSL synchronisée    | 1 tant que la ligne DSL est synchronisée                    |
+| Synchro DSL descendante   | débit de synchronisation de la ligne, descendant, en Mbit/s |
+| Synchro DSL montante      | débit de synchronisation de la ligne, montant, en Mbit/s    |
+| Débit Internet descendant | débit de l'accès Internet (fibre, hybride), en Mbit/s       |
+| Débit Internet montant    | débit montant de l'accès Internet, en Mbit/s                |
+| Connecté depuis           | heures depuis le début de la connexion Internet             |
+| Appareils connectés       | appareils connectés à la box (demande le mot de passe)      |
+| Version du firmware       | la version logicielle de la box                             |
+| Wi-Fi                     | interrupteur du Wi-Fi (mot de passe et autorisation requis) |
+| Wi-Fi invités             | interrupteur du Wi-Fi invités (idem)                        |
 
-- **Mouvement détecté** (déclencheur) — lance la scène quand un détecteur
-  de démonstration voit bouger quelque chose. Choisissez éventuellement le
-  détecteur et ce qui a bougé (personne, animal) ; laissés vides, toute
-  détection correspond. Les actions suivantes peuvent lire ce qui a bougé
-  avec `{{triggerEvent.data.target}}`.
-- **Identifier un appareil** (action) — fait se signaler l'appareil choisi.
-  Elle indique si l'appareil a pu se signaler, pour que les actions
-  suivantes puissent en dépendre.
+Un interrupteur actionné alors que le pilotage n'est pas autorisé est refusé en rouge et revient à
+l'état de la box.
 
-## Tableau de bord
+### Appareils du réseau (présence)
 
-Ajoutez le widget **État de la démo** à un tableau de bord : il affiche en
-direct la température de la station météo et la puissance de la prise du
-bureau, la connexion utilisée par la prise (en orange si dégradée) et la
-position observée. Son bouton **Identifier la lampe** fait se signaler la
-lampe de démonstration.
+Chaque appareil ajouté reçoit une fonctionnalité, **Présence** : 1 tant que le Speedport le voit
+connecté, 0 quand il n'a plus été vu depuis le délai de départ. Un téléphone en veille quitte le
+Wi-Fi quelques minutes : gardez un délai de quelques minutes. Quand la box ne peut pas être lue, les
+présences ne changent pas.
+
+## Widgets
+
+- **Speedport** : débits descendant et montant, appareils connectés, état d'Internet et de la ligne
+  DSL, réseaux Wi-Fi, durée en ligne et firmware, un bouton Wi-Fi invités quand le pilotage du Wi-Fi
+  est autorisé, et un bouton **Redémarrer** avec confirmation quand le redémarrage est autorisé.
+  Réglages : Afficher les débits de la ligne, Afficher les appareils connectés, Afficher ligne DSL,
+  durée et firmware, Afficher les réseaux Wi-Fi, Afficher le bouton Wi-Fi invités, Afficher le
+  bouton Redémarrer.
+- **Appareils présents** : les appareils suivis avec le nom que vous leur avez donné dans Gladys,
+  présents d'abord, et depuis quand un absent est parti. Réglage : tous les appareils suivis, ou
+  les présents seulement.
+
+## Déclencheurs de scène
+
+- **Un appareil suivi est arrivé** : un des appareils ajoutés à Gladys est de nouveau connecté.
+  Variables : appareil, nom de l'appareil, adresse MAC, adresse IP.
+- **Un appareil suivi est parti** : un des appareils ajoutés à Gladys n'a plus été vu depuis le
+  délai de départ. Mêmes variables.
+- **Internet coupé** : le Speedport passe hors ligne.
+- **Internet rétabli** : le Speedport est de nouveau en ligne. Variable : durée de la coupure
+  (minutes).
+
+Aucun événement à la première lecture après un démarrage, seulement sur un changement.
+
+## Actions de scène
+
+- **Activer le Wi-Fi invités** et **Couper le Wi-Fi invités** : demandent le mot de passe de
+  l'appareil et « Autoriser le pilotage du Wi-Fi » ; sinon la scène affiche le refus en rouge.
+- **Redémarrer le Speedport** : redémarre la box ; Internet, téléphone et réseau sont coupés
+  quelques minutes. Demande « Autoriser le redémarrage ».
+
+## Actions de configuration
+
+- **Tester la connexion** : relit le Speedport (et se connecte avec le mot de passe), puis affiche
+  le modèle, le firmware, Internet, la ligne DSL, le nombre d'appareils et les commandes autorisées.
+  Un échec s'affiche en rouge avec sa raison.
+
+## Exemples de scènes
+
+- « Quand **Un appareil suivi est parti** et que personne n'est présent, éteindre les lumières. »
+- « Quand **Internet coupé**, allumer une lampe en rouge ; quand **Internet rétabli**, m'envoyer la
+  durée de la coupure. »
+- « Chaque soir à 23 h, **Couper le Wi-Fi invités** » (avec « Autoriser le pilotage du Wi-Fi »).
+
+## Utilisation du réseau
+
+À chaque lecture, l'intégration lit `Status.json`, public sur la box. Avec le mot de passe, elle
+ouvre ensuite une courte session, lit la liste des appareils et se déconnecte aussitôt : le
+Speedport n'accepte qu'une session web, et l'interface web reste libre pour vous. Le mot de passe
+ne circule jamais : la box envoie un défi, l'intégration répond par un hachage SHA-256, et les
+fichiers sont chiffrés (AES-CCM) avec la clé de la session. Rien ne part sur Internet.
 
 ## Dépannage
 
-L'intégration journalise tout ce qu'elle fait : consultez les logs de
-l'intégration depuis l'interface Gladys (ou `docker logs` sur l'hôte) avec
-`LOG_LEVEL=debug` pour le détail complet.
+- **Le Speedport ne répond pas à cette adresse** : vérifiez l'adresse ; essayez l'adresse IP plutôt
+  que `speedport.ip`.
+- **Pas d'interface web Speedport à cette adresse** : un autre appareil répond à cette adresse, ou
+  le modèle n'est pas un Speedport de la génération Smart.
+- **Mot de passe de l'appareil refusé** : vérifiez-le sur l'étiquette ou dans l'interface web.
+  Après un refus, l'intégration attend une heure avant de réessayer, pour ne pas bloquer la box ;
+  enregistrer la configuration ou « Tester la connexion » réessaie tout de suite.
+- **Trop de connexions échouées** : le Speedport refuse toute connexion un moment ; attendez, puis
+  testez de nouveau.
+- **L'interface web est ouverte ailleurs** : déconnectez-vous de l'interface web dans votre
+  navigateur (la box n'accepte qu'une session) ; l'intégration réessaie dans cinq minutes.
+
+`LOG_LEVEL=debug` affiche chaque lecture dans les journaux de l'intégration ; jamais le mot de
+passe.
+
+## Limites
+
+- Développée et testée sans le matériel. Le chiffrement et le login sont vérifiés octet pour octet sur de vraies captures d'un Speedport Smart 3 ; la liste des appareils, les commandes Wi-Fi, le redémarrage et le blocage suivent les bibliothèques citées dans le README, et sont testés contre une simulation de la box : à confirmer sur une vraie box.
+- Le Speedport Pro, la série Speedport W et les routeurs Telekom d'autres marques ne sont pas pris
+  en charge.
+- La présence suit la liste des appareils de la box : un appareil derrière un répéteur d'une autre
+  marque peut ne pas apparaître, et un téléphone à adresse MAC aléatoire par réseau apparaît sous
+  cette adresse.
+- L'intégration ne change ni les noms ni les clés du Wi-Fi, et ne lit pas le téléphone.

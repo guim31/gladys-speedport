@@ -1,33 +1,64 @@
+// -----------------------------------------------------------------------------
+// The normalization of the configuration (src/config.js).
+// -----------------------------------------------------------------------------
+
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeConfig, DEFAULT_CONFIG } from '../src/config.js';
+import { normalizeConfig, parseAddress } from '../src/config.js';
 
-test('normalizeConfig returns the defaults when called with no argument', () => {
-  assert.deepEqual(normalizeConfig(), DEFAULT_CONFIG);
+test('the address: IP, name, port, URL copied from the browser, https', () => {
+  assert.deepEqual(parseAddress('192.0.2.1'), { host: '192.0.2.1', port: null, secure: false });
+  assert.deepEqual(parseAddress('speedport.ip'), {
+    host: 'speedport.ip',
+    port: null,
+    secure: false,
+  });
+  assert.deepEqual(parseAddress(' 192.0.2.1:8080 '), {
+    host: '192.0.2.1',
+    port: 8080,
+    secure: false,
+  });
+  assert.deepEqual(parseAddress('http://192.0.2.1/html/login/index.html'), {
+    host: '192.0.2.1',
+    port: null,
+    secure: false,
+  });
+  assert.deepEqual(parseAddress('https://192.0.2.1'), {
+    host: '192.0.2.1',
+    port: null,
+    secure: true,
+  });
+  assert.equal(parseAddress('ftp://192.0.2.1'), null);
+  assert.equal(parseAddress('http://admin:pw@192.0.2.1'), null, 'no credentials in the address');
+  assert.equal(parseAddress(''), null);
 });
 
-test('normalizeConfig keeps user values over the defaults', () => {
-  const config = normalizeConfig({ latitude: 45.5, longitude: -73.6, unit: 'fahrenheit' });
-  assert.equal(config.latitude, 45.5);
-  assert.equal(config.longitude, -73.6);
-  assert.equal(config.unit, 'fahrenheit');
-});
-
-test('normalizeConfig coerces numeric strings coming from a form', () => {
-  const config = normalizeConfig({ latitude: '48.8', longitude: '2.3', poll_frequency: '600' });
-  assert.equal(config.latitude, 48.8);
-  assert.equal(config.longitude, 2.3);
-  assert.equal(config.poll_frequency, 600);
-  assert.equal(typeof config.poll_frequency, 'number');
-});
-
-test('normalizeConfig falls back to the default for a missing numeric field', () => {
-  const config = normalizeConfig({ unit: 'celsius' });
-  assert.equal(config.poll_frequency, DEFAULT_CONFIG.poll_frequency);
-});
-
-test('GLADYS_PREFER_LOCAL defaults to true and only an explicit false disables it', () => {
-  assert.equal(normalizeConfig().GLADYS_PREFER_LOCAL, true);
-  assert.equal(normalizeConfig({ GLADYS_PREFER_LOCAL: true }).GLADYS_PREFER_LOCAL, true);
-  assert.equal(normalizeConfig({ GLADYS_PREFER_LOCAL: false }).GLADYS_PREFER_LOCAL, false);
+test('defaults, bounds and fallbacks', () => {
+  const config = normalizeConfig({});
+  assert.equal(config.host, 'speedport.ip', 'an empty address is the name of the box');
+  assert.equal(config.invalidHost, false);
+  assert.equal(config.pollIntervalMs, 60_000);
+  assert.equal(config.awayDelayMs, 5 * 60_000);
+  assert.equal(config.allowWifiControl, false);
+  assert.equal(config.allowReboot, false);
+  assert.equal(config.language, 'fr');
+  const custom = normalizeConfig({
+    host: 'nope://x',
+    password: ' spaced ',
+    poll_interval: 300,
+    away_delay: '2,6',
+    allow_wifi_control: 'true',
+    allow_reboot: true,
+    language: 'xx',
+  });
+  assert.equal(custom.host, null);
+  assert.equal(custom.invalidHost, true);
+  assert.equal(custom.password, ' spaced ');
+  assert.equal(custom.pollIntervalMs, 300_000);
+  assert.equal(custom.awayDelayMs, 3 * 60_000);
+  assert.equal(custom.allowWifiControl, true);
+  assert.equal(custom.allowReboot, true);
+  assert.equal(custom.language, 'fr');
+  assert.equal(normalizeConfig({ poll_interval: '15' }).pollIntervalMs, 60_000);
+  assert.equal(normalizeConfig({ away_delay: 500 }).awayDelayMs, 60 * 60_000);
 });
