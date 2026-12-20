@@ -28,7 +28,7 @@ nicht mit der Deutschen Telekom verbunden.
   W 921V und der Speedport Pro (andere Firmware) werden nicht unterstützt.
 - Das **Gerätepasswort** der Weboberfläche, auf dem Aufkleber der Box, wenn du es nicht geändert
   hast. Ohne es werden nur Internet, Leitung und WLAN gelesen.
-- Gladys Assistant 5.1 oder neuer, im selben lokalen Netz wie der Speedport.
+- Gladys Assistant 5.3 oder neuer, im selben lokalen Netz wie der Speedport.
 
 ## Konfiguration
 

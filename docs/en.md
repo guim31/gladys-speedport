@@ -28,7 +28,7 @@ not affiliated with Deutsche Telekom.
 - The **device password** ("Gerätepasswort") of the web interface, printed on the label of the box
   unless you changed it. Without it, only the state of Internet, of the line and of the Wi-Fi is
   read.
-- Gladys Assistant 5.1 or later, on the same local network as the Speedport.
+- Gladys Assistant 5.3 or later, on the same local network as the Speedport.
 
 ## Configuration
 

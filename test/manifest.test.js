@@ -64,8 +64,8 @@ test('scene triggers, scene actions and widgets require Gladys >= 5.1.0', () => 
   for (const field of ['scene_triggers', 'scene_actions', 'widgets']) {
     assert.ok(manifest[field]?.length > 0, field);
   }
-  // No widget button opens a form (#3168), no countries nor keywords: 5.1.0 is enough.
-  assert.equal(manifest.gladys_version, '>=5.1.0');
+  // No widget button opens a form (#3168): 5.1.0 is enough for these fields;
+  // countries raises the minimum to 5.3.0 (see the test below).
 });
 
 test('every manifest action has a handler', async (t) => {
@@ -199,4 +199,12 @@ test('actions declare no secret field and no required field (Gladys#3154/#3155)'
       assert.notEqual(field.required, true);
     }
   }
+});
+
+test('declaring catalog countries requires Gladys >= 5.3.0', () => {
+  // Germany: the catalog of an instance located elsewhere hides the
+  // integration from its browse views (the search still finds it). Older
+  // cores reject the field as unknown, hence the minimum version.
+  assert.deepEqual(manifest.countries, ['DE']);
+  assert.equal(manifest.gladys_version, '>=5.3.0');
 });
