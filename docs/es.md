@@ -30,7 +30,7 @@ está afiliada a Deutsche Telekom.
   y el Speedport Pro (otro firmware) no son compatibles.
 - La **contraseña del dispositivo** («Gerätepasswort») de la interfaz web, impresa en la etiqueta
   del router si no la ha cambiado. Sin ella, solo se leen Internet, la línea y el Wi-Fi.
-- Gladys Assistant 5.1 o posterior, en la misma red local que el Speedport.
+- Gladys Assistant 5.3 o posterior, en la misma red local que el Speedport.
 
 ## Configuración
 

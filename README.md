@@ -37,7 +37,7 @@ dashboard widgets.
   and the older W series are not supported.
 - The device password ("Gerätepasswort") of the web interface. Without it, only
   the state of Internet, of the line and of the Wi-Fi is read.
-- Gladys Assistant 5.1 or later.
+- Gladys Assistant 5.3 or later.
 
 ## Installation
 

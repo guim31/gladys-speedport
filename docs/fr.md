@@ -30,7 +30,7 @@ pas affiliée à Deutsche Telekom.
 - Le **mot de passe de l'appareil** (« Gerätepasswort ») de l'interface web, imprimé sur
   l'étiquette de la box si vous ne l'avez pas changé. Sans lui, seuls l'état d'Internet, de la ligne
   et du Wi-Fi sont lus.
-- Gladys Assistant 5.1 ou plus récent, sur le même réseau local que le Speedport.
+- Gladys Assistant 5.3 ou plus récent, sur le même réseau local que le Speedport.
 
 ## Configuration
 
